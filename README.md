@@ -5,8 +5,8 @@
 <h1 align="center">Toolbelt</h1>
 
 <p align="center">
-  A keyboard launcher, a radial file menu and a menu-bar tidier for macOS,<br>
-  in one small native app.
+  One free, open-source app that replaces <b>Raycast</b> or <b>Alfred</b>, and <b>Bartender</b>,<br>
+  and adds a hold-fn file menu that none of them has.
 </p>
 
 <p align="center">
@@ -20,31 +20,57 @@
   <img src="docs/images/launcher-widgets.png" width="760" alt="The Toolbelt launcher with its row of live widgets: weather, next event and system stats">
 </p>
 
-Toolbelt is written in Swift with SwiftUI and AppKit. It has no Electron, no account and no telemetry, and almost everything runs on your Mac. It is made of three modules that you can switch on and off separately.
+Most Macs end up running a launcher, a menu-bar manager and a handful of converter apps, each with its own settings, its own permissions and often its own subscription. Toolbelt does those jobs in one native app. It is written in Swift, has no account and no telemetry, and almost everything runs on your Mac.
 
-| Module | What it does |
-|---|---|
-| [**Launcher**](#launcher) | **⌘Space** opens one search for apps, files, commands and maths, with live widgets above the results. Clipboard history, snippets, window management, notes, AI and more live inside it. |
-| [**File Wheel**](#file-wheel) | Hover a file in Finder, **hold fn**, and a radial menu opens around the pointer: convert, shrink, resize, strip metadata, unzip. |
-| [**Menu Bar**](#menu-bar) | Hides the menu-bar icons you don't need behind a divider and shows them again with a click. |
+## What it replaces
+
+| If you use | For | Toolbelt has |
+|---|---|---|
+| **Raycast** or **Alfred** | Launching apps, finding files, calculator, clipboard history, snippets, quicklinks, window snapping, emoji, scripts | The [**Launcher**](#launcher) on ⌘Space. All of it is built in, with nothing extra to install. |
+| The paid tier of a launcher | AI, sync, themes, translation | AI on your own API key or a local model, sync through your own iCloud Drive, nine themes, on-device translation and dictation. No subscription. |
+| **Bartender** | Hiding menu-bar icons | The [**Menu Bar**](#menu-bar) module: a hidden section, an always-hidden section, show on hover, hide again automatically. |
+| Converter and compressor apps | Changing a file's format or size | The [**File Wheel**](#file-wheel): hold fn over a file in Finder. |
+
+Coming from Raycast? Your script commands run unchanged, because Toolbelt reads the same metadata format.
+
+### What's new here
+
+- **The File Wheel.** Hover a file in Finder, hold **fn**, and a radial menu opens around the pointer: convert, shrink to a size, resize, strip metadata, remove a background, split a PDF, unzip. Edits change the file itself and every one has Undo.
+- **Script widgets.** Any script that prints a few lines of JSON becomes a live card above your search results.
+- **One app.** One settings window, one set of permissions, and each module can be switched off.
+- **Open source.** MIT licensed, so you can read what an app with Accessibility access is doing, and change it.
+
+### What it doesn't replace
+
+- An extension store or Alfred workflows. You extend Toolbelt with [scripts](docs/scripts.md), not plugins.
+- Bartender's triggers, menu-bar search and bar styling. The Menu Bar module only hides and shows icons.
+- Team features, or apps for iPhone and Windows.
 
 ## Launcher
 
 <table>
   <tr>
+    <td width="50%"><img src="docs/images/search-actions.png" alt="Searching for Safari, with its actions open: open, show in Finder, copy path, add to favorites, add alias, record hotkey"></td>
     <td width="50%"><img src="docs/images/calculator.png" alt="Typing $120 to eur shows the converted amount"></td>
-    <td width="50%"><img src="docs/images/ai-commands.png" alt="The list of built-in AI commands"></td>
   </tr>
   <tr>
+    <td><b>Launch and act.</b> Find an app, then press ⌘K to give it an alias or its own global hotkey.</td>
     <td><b>Calculator.</b> Maths, units, currencies, time zones and dates as you type.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/window-management.png" alt="Typing third lists the window commands: first third, center third, last two thirds and more"></td>
+    <td><img src="docs/images/ai-commands.png" alt="The list of built-in AI commands"></td>
+  </tr>
+  <tr>
+    <td><b>Window snapping.</b> Halves, thirds, quarters and saved layouts, by name or by hotkey.</td>
     <td><b>AI commands.</b> Rewrite, summarize or explain the selected text with Claude or a local model.</td>
   </tr>
   <tr>
-    <td><img src="docs/images/emoji.png" alt="The emoji and symbol picker grid"></td>
+    <td><img src="docs/images/focus.png" alt="Starting a focus session with a goal and a length"></td>
     <td><img src="docs/images/themes.png" alt="The theme list with nine colour sets"></td>
   </tr>
   <tr>
-    <td><b>Emoji and symbols.</b> Search, pin, pick a skin tone, paste.</td>
+    <td><b>Focus sessions.</b> Set a goal and a timer; distracting apps and sites are blocked until it ends.</td>
     <td><b>Themes.</b> Nine colour sets; import and export your own.</td>
   </tr>
 </table>
@@ -99,6 +125,7 @@ Details and the reliability notes are in **[docs/file-wheel.md](docs/file-wheel.
 - **⌘-drag** an icon to the left of the divider to hide it.
 - Click the chevron (or press **⌥⌘B**) to show and hide the hidden icons.
 - **⌥-click** the chevron to reveal a second, always-hidden section.
+- Optional: show the icons when you hover over the chevron, and hide them again automatically.
 
 ## Install
 
@@ -173,7 +200,7 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 - Weather data comes from [Open-Meteo](https://open-meteo.com), and exchange rates from the European Central Bank through [Frankfurter](https://frankfurter.dev).
 - The radial-menu idea was inspired by [Loop](https://github.com/MrKai77/Loop). None of its code is used.
 
-License texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Toolbelt is an independent project and is not affiliated with Raycast, Loop or any other app mentioned here.
+License texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Raycast, Alfred and Bartender are trademarks of their owners. Toolbelt is an independent project; it is not affiliated with or endorsed by them, or by any other app mentioned here.
 
 ## License
 
