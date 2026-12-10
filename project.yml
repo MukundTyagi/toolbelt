@@ -18,8 +18,8 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     OTHER_CODE_SIGN_FLAGS: "--timestamp=none"
     ENABLE_HARDENED_RUNTIME: YES
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.1.1"
+    CURRENT_PROJECT_VERSION: "2"
 targets:
   Toolbelt:
     type: application
@@ -44,7 +44,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
-        NSHumanReadableCopyright: Personal build
+        NSHumanReadableCopyright: © 2026 Mukund Tyagi. MIT License.
         NSAppleEventsUsageDescription: Toolbelt asks Finder which files are selected so the file wheel can act on all of them.
         NSCalendarsFullAccessUsageDescription: The launcher's Schedule and Next Event widgets show your upcoming events and meeting links.
         NSCalendarsUsageDescription: The launcher's Schedule and Next Event widgets show your upcoming events and meeting links.

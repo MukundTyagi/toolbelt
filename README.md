@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/macOS-14%2B-111111?logo=apple&logoColor=white" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white" alt="Swift 5">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license"></a>
+  <a href="https://github.com/MukundTyagi/toolbelt/releases/latest"><img src="https://img.shields.io/github/v/release/MukundTyagi/toolbelt?label=download&color=0A84FF" alt="Download the latest release"></a>
   <a href="https://razorpay.me/@Pulse-grid"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
@@ -130,7 +131,17 @@ Details and the reliability notes are in **[docs/file-wheel.md](docs/file-wheel.
 
 ## Install
 
-There is no prebuilt download yet, so you build it yourself. It takes a few minutes.
+### Download
+
+1. Download the `.dmg` file from the [latest release](https://github.com/MukundTyagi/toolbelt/releases/latest). It runs on Apple silicon and Intel Macs with macOS 14 or later.
+2. Open it and drag **Toolbelt** into **Applications**.
+3. Open Toolbelt. macOS will say it could not verify the app, because the download is not notarized by Apple (that needs a paid developer account). Click **Done**, then go to **System Settings → Privacy & Security**, scroll down to the message about Toolbelt, and click **Open Anyway**. You only do this once per version.
+
+Toolbelt has no Dock icon; look for it in the menu bar, where its menu has Settings.
+
+If you would rather not trust a download, build it yourself. The result is the same app.
+
+### Build from source
 
 **You need** macOS 14 or later, Xcode 26, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
@@ -146,7 +157,7 @@ git clone https://github.com/MukundTyagi/toolbelt.git && cd toolbelt
 Scripts/install.sh
 ```
 
-The script builds a Release copy, puts it in `~/Applications/Toolbelt.app` and opens it. Toolbelt has no Dock icon; look for it in the menu bar, where its menu has Settings.
+The script builds a Release copy, puts it in `~/Applications/Toolbelt.app` and opens it.
 
 ### First run
 
@@ -162,7 +173,7 @@ The script builds a Release copy, puts it in `~/Applications/Toolbelt.app` and o
 
 2. **⌘Space.** macOS gives ⌘Space to Spotlight. Turn that off in System Settings → Keyboard → Keyboard Shortcuts → Spotlight, or pick another hotkey in Settings → Launcher.
 
-3. **Rebuilding.** The default build is ad-hoc signed, so macOS asks for permissions again after every rebuild. [Use your own certificate](docs/development.md#code-signing-and-permissions) to make them stick.
+3. **Updating.** macOS ties permissions to an app's signature, and the download is ad-hoc signed, so macOS asks for them again after each update. If you build from source, [use your own certificate](docs/development.md#code-signing-and-permissions) to make them stick.
 
 ## Privacy
 
@@ -188,7 +199,7 @@ Your Anthropic API key is stored in the macOS Keychain.
 
 ## Status
 
-Toolbelt is at **0.1.0**. It is young and was built for one person's Mac first, so expect rough edges. Not built yet: a window grid overlay, pasting several clips in sequence, and rich-text snippets.
+Toolbelt is at **0.1.1**. It is young and was built for one person's Mac first, so expect rough edges. Not built yet: a window grid overlay, pasting several clips in sequence, and rich-text snippets.
 
 ## Support
 

@@ -42,7 +42,7 @@
 	<key>NSCalendarsUsageDescription</key>
 	<string>The launcher's Schedule and Next Event widgets show your upcoming events and meeting links.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Personal build</string>
+	<string>© 2026 Mukund Tyagi. MIT License.</string>
 	<key>NSLocationUsageDescription</key>
 	<string>The launcher's Weather widget shows the weather where you are.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

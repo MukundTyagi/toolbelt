@@ -4,8 +4,12 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
 ### Added
 
+- A downloadable app: each release now has a universal (Apple silicon and Intel) disk image.
+- `Scripts/release.sh`, which builds that disk image.
 - A Support section in Settings → General with a Buy Me a Coffee button and a link to the repository.
 
 ## [0.1.0] - 2026-12-10
@@ -31,5 +35,6 @@ First public release.
   - Floating Markdown notes, focus sessions, screenshot search by text.
   - Themes with import and export, and optional iCloud Drive sync.
 
-[Unreleased]: https://github.com/MukundTyagi/toolbelt/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/MukundTyagi/toolbelt/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/MukundTyagi/toolbelt/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/MukundTyagi/toolbelt/releases/tag/v0.1.0
