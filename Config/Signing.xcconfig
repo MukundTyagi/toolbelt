@@ -1,0 +1,14 @@
+// Code signing.
+//
+// By default the app is signed ad-hoc ("-"), which builds on any Mac with no
+// Apple developer account. Ad-hoc signatures change with every build, so macOS
+// forgets Accessibility and Input Monitoring grants each time you rebuild.
+//
+// To keep your grants across rebuilds, copy Local.xcconfig.example to
+// Local.xcconfig (it is gitignored) and put your own certificate there.
+
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_STYLE = Manual
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

@@ -1,0 +1,15 @@
+# Build output
+.build/
+build/
+DerivedData/
+
+# Xcode (the project is generated from project.yml by XcodeGen)
+*.xcodeproj
+xcuserdata/
+*.xcuserstate
+
+# Local signing identity
+Config/Local.xcconfig
+
+# macOS
+.DS_Store

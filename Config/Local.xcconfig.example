@@ -1,0 +1,3 @@
+// Copy to Local.xcconfig and fill in your own certificate.
+// List yours with:  security find-identity -v -p codesigning
+CODE_SIGN_IDENTITY = Apple Development: Your Name (XXXXXXXXXX)

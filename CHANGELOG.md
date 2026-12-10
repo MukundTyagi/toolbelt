@@ -1,0 +1,31 @@
+# Changelog
+
+Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-10
+
+First public release.
+
+### Added
+
+- **Menu Bar** module: hide menu-bar icons behind a divider, with an always-hidden section and a ⌥⌘B toggle.
+- **File Wheel** module: hold fn over a file in Finder for a radial menu of actions.
+  - Images, PDFs, video, audio, documents and archives each get their own actions.
+  - Edits happen in place with Undo; conversions make a new file.
+  - Unzip for zip, tar, 7z, rar and more.
+- **Launcher** module on ⌘Space.
+  - Root search for apps, files and commands with fuzzy matching and frecency.
+  - Calculator with units, currencies, time zones, dates and percentages.
+  - Widget row: weather, next event, schedule, now playing, system, clipboard, notes, focus, AI usage, AI chats, and script widgets.
+  - Clipboard history, snippets with dynamic placeholders, quicklinks, window management, emoji picker.
+  - Script commands compatible with the Raycast script-command format.
+  - Double-tap modifier hotkeys and a Hyper key.
+  - AI with an Anthropic API key or local Ollama models: Quick AI, AI Chat, AI commands, usage tracking.
+  - On-device dictation and translation.
+  - Floating Markdown notes, focus sessions, screenshot search by text.
+  - Themes with import and export, and optional iCloud Drive sync.
+
+[Unreleased]: https://github.com/MukundTyagi/toolbelt/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/MukundTyagi/toolbelt/releases/tag/v0.1.0

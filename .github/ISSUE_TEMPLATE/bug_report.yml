@@ -1,0 +1,53 @@
+name: Bug report
+description: Something doesn't work the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Security problems should not be filed here; see SECURITY.md.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Which part?
+      options:
+        - Launcher
+        - File Wheel
+        - Menu Bar
+        - Settings or permissions
+        - Building from source
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the launcher
+        2. Type "5 ft to cm"
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.5"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Toolbelt version or commit
+      placeholder: "0.1.0, or the output of git rev-parse --short HEAD"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, a screen recording, or the file from `open "toolbelt://diagnostics?out=/tmp/toolbelt.json"`. Check it for anything private before attaching.
