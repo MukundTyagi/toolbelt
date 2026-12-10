@@ -147,6 +147,21 @@ private struct GeneralSettingsView: View {
                     }
                 }
             }
+            Section("Support Toolbelt") {
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text("Toolbelt is free and open source")
+                        Text("Buy me a coffee if it saves you time.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("View on GitHub") { NSWorkspace.shared.open(Links.repository) }
+                    Button { NSWorkspace.shared.open(Links.support) } label: {
+                        Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
             Section {
                 HStack {
                     Text("Toolbelt \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")

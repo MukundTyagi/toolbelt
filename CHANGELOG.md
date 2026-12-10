@@ -4,6 +4,10 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Added
+
+- A Support section in Settings → General with a Buy Me a Coffee button and a link to the repository.
+
 ## [0.1.0] - 2026-12-10
 
 First public release.

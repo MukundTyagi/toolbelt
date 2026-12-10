@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/macOS-14%2B-111111?logo=apple&logoColor=white" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white" alt="Swift 5">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license"></a>
+  <a href="https://razorpay.me/@Pulse-grid"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
 <p align="center">
@@ -188,6 +189,10 @@ Your Anthropic API key is stored in the macOS Keychain.
 ## Status
 
 Toolbelt is at **0.1.0**. It is young and was built for one person's Mac first, so expect rough edges. Not built yet: a window grid overlay, pasting several clips in sequence, and rich-text snippets.
+
+## Support
+
+Toolbelt is free and open source. If it saves you time, you can [buy me a coffee](https://razorpay.me/@Pulse-grid). The same link is in the app under Settings → General.
 
 ## Contributing
 
