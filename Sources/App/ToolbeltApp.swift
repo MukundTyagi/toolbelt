@@ -73,6 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         })
 
         host.startEnabled()
+        #if APP_STORE
+        TipJar.shared.start()
+        #endif
         Shortcuts.shared.bind("general.settings") { [weak self] in self?.settings.show() }
         // Key names follow the keyboard layout; re-register when it changes.
         DistributedNotificationCenter.default().addObserver(forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String),

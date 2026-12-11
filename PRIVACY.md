@@ -1,5 +1,7 @@
 # Privacy Policy
 
+The current, complete policy is at **https://toolbelt.pulse-grid.app/privacy**. This file is a short summary.
+
 _Last updated: 11 December 2026_
 
 Toolbelt is a Mac utility. It has no account, no analytics, no ads and no
@@ -43,4 +45,4 @@ them off in System Settings → Privacy & Security.
 
 ## Contact
 
-Questions: open an issue at https://github.com/MukundTyagi/toolbelt/issues.
+Questions: email mukund@pulse-grid.app or open an issue at https://github.com/MukundTyagi/toolbelt/issues.

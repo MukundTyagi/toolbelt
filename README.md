@@ -204,7 +204,7 @@ The script builds a Release copy, puts it in `~/Applications/Toolbelt.app` and o
 
 ## Privacy
 
-Toolbelt has no analytics and no account. Your clipboard history, notes, snippets and settings stay in `~/Library/Application Support/Toolbelt`. It talks to the network only for these:
+The full [Privacy Policy](https://toolbelt.pulse-grid.app/privacy) and [Terms of Use](https://toolbelt.pulse-grid.app/terms) are on the website. In short: Toolbelt has no analytics and no account. Your clipboard history, notes, snippets and settings stay in `~/Library/Application Support/Toolbelt`. It talks to the network only for these:
 
 | Request | Goes to | When |
 |---|---|---|
@@ -231,7 +231,7 @@ Toolbelt is at **0.1.1**. It is young and was built for one person's Mac first, 
 
 ## Support
 
-Toolbelt is free and open source. If it saves you time, you can [buy me a coffee](https://razorpay.me/@Pulse-grid). The same link is in the app under Settings → About.
+Toolbelt is free and open source. If it saves you time, you can [buy me a coffee](https://razorpay.me/@Pulse-grid). The same button is in the app under Settings → About; in the Mac App Store version it's an in-app purchase. For help, see [toolbelt.pulse-grid.app/support](https://toolbelt.pulse-grid.app/support).
 
 ## Contributing
 

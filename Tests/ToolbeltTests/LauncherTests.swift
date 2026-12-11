@@ -219,6 +219,19 @@ final class LauncherTests: XCTestCase {
         XCTAssertFalse(apps.contains { $0.bundleID == Bundle.main.bundleIdentifier && $0.bundleID != nil && $0.path.contains("Toolbelt") })
     }
 
+    func testAppsScanFindsAppsInsideOtherApps() throws {
+        // Xcode ships Simulator and Instruments inside its own bundle.
+        guard FileManager.default.fileExists(atPath: "/Applications/Xcode.app/Contents/Developer/Applications/Simulator.app") else {
+            throw XCTSkip("Xcode isn't in /Applications")
+        }
+        let apps = AppsProvider.scan()
+        let simulator = apps.first { $0.bundleID == "com.apple.iphonesimulator" }
+        XCTAssertNotNil(simulator)
+        XCTAssertTrue(simulator?.extraKeywords.contains("Xcode") == true)
+        XCTAssertTrue(apps.contains { $0.name == "Instruments" })
+        XCTAssertEqual(Set(apps.map(\.path)).count, apps.count, "no app listed twice")
+    }
+
     func testFileSearchFindsIndexedFileAndSkipsIgnored() {
         let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let hits = FileSearch().search("project.yml", scopes: [project.path], limit: 10)

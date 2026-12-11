@@ -14,6 +14,9 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
   - sessions that last indefinitely, for a while, until a time, while an app runs, or while a file downloads, with or without display sleep;
   - triggers made of conditions: an app, power, battery level, an external display, Wi-Fi, a drive, a schedule, CPU load;
   - a low-battery cutoff, Drive Alive, Keep Me Active, a menu bar icon with an optional countdown, a shortcut, launcher commands and `toolbelt://awake` URLs.
+- A website at https://toolbelt.pulse-grid.app with a Privacy Policy, Terms of Use and Support page (source in `site/`). Settings → About links to them.
+- Buy Me a Coffee in the Mac App Store version, as an optional in-app purchase.
+- The launcher finds apps that ship inside other apps, such as Xcode's Simulator and Instruments.
 - Right-clicking a launcher result opens its actions, like ⌘K. Apps gain Show Info in Finder (⌘I) and Show Package Contents (⌥⌘I).
 - A sandboxed Mac App Store build (scheme `Toolbelt App Store`, configurations `AppStoreDebug` and `AppStore`), with `Scripts/appstore.sh` to archive and upload it. See [docs/app-store.md](docs/app-store.md).
 - In that build: folder access you grant once (Settings → Permissions → Files), scripts run from Toolbelt's Application Scripts folder, and sync through Toolbelt's own iCloud container.

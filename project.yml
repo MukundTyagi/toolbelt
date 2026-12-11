@@ -116,6 +116,7 @@ schemes:
         ToolbeltTests: [test]
     run:
       config: AppStoreDebug
+      storeKitConfiguration: Toolbelt.storekit
     test:
       config: AppStoreDebug
       targets: [ToolbeltTests]

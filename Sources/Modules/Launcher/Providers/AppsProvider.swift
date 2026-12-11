@@ -17,6 +17,8 @@ final class AppsProvider: @unchecked Sendable {
         Sandbox.home + "/Applications", "/System/Library/CoreServices/Applications",
     ]
     static let extraApps = ["/System/Library/CoreServices/Finder.app"]
+    /// Where an app keeps other apps it ships with (Xcode: Instruments, Simulator, …).
+    static let bundledAppFolders = ["Contents/Applications", "Contents/Developer/Applications"]
 
     func refreshIfStale(force: Bool = false, completion: (@Sendable () -> Void)? = nil) {
         lock.lock()
@@ -46,6 +48,7 @@ final class AppsProvider: @unchecked Sendable {
         let fm = FileManager.default
         var seen = Set<String>()
         var out: [App] = []
+        var parentApp: String?
         func add(_ path: String) {
             guard path.hasSuffix(".app"), !seen.contains(path) else { return }
             seen.insert(path)
@@ -58,7 +61,19 @@ final class AppsProvider: @unchecked Sendable {
             if display == "System Settings" { keywords += ["preferences", "system preferences"] }
             if display == "Activity Monitor" { keywords += ["task manager"] }
             if display == "Terminal" { keywords += ["shell", "console"] }
+            if display == "Simulator" { keywords += ["ios simulator", "iphone", "ipad"] }
+            if let parent = parentApp { keywords.append(parent) }
             out.append(App(name: display, path: path, bundleID: bundle?.bundleIdentifier, extraKeywords: keywords))
+            // Apps that ship inside this one, like Xcode's Simulator and Instruments.
+            if parentApp == nil {
+                for sub in bundledAppFolders {
+                    let folder = (path as NSString).appendingPathComponent(sub)
+                    guard let inner = try? fm.contentsOfDirectory(atPath: folder) else { continue }
+                    parentApp = display
+                    for i in inner where i.hasSuffix(".app") { add((folder as NSString).appendingPathComponent(i)) }
+                    parentApp = nil
+                }
+            }
         }
         for folder in folders {
             guard let names = try? fm.contentsOfDirectory(atPath: folder) else { continue }

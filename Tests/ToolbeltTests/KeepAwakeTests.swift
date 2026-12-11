@@ -144,6 +144,7 @@ final class KeepAwakeTests: XCTestCase {
     func testEngineStartEndAndBatteryBlock() {
         let settings = AwakeSettings(defaults: defaults)
         let engine = AwakeEngine(settings: settings)
+        settings.batteryCutoffEnabled = false          // the Mac running the tests may itself be low on battery
         engine.start(.duration(600), allowDisplaySleep: false)
         XCTAssertTrue(engine.isActive)
         XCTAssertEqual(engine.assertionCount, 2)            // display + system

@@ -29,8 +29,13 @@ only needs to behave differently at run time.
 - **iCloud sync** uses Toolbelt's own iCloud container (`UbiquityContainer`)
   instead of the iCloud Drive folder.
 - **Left out:** the Hyper key (hidutil), ffmpeg formats (WebM, MKV, MP3,
-  size-targeted video), the Spotlight ⌘Space check, and the Buy Me a Coffee
-  link (App Review rule 3.1.1). The default launcher hotkey is ⌥Space.
+  size-targeted video) and the Spotlight ⌘Space check. The default launcher
+  hotkey is ⌥Space.
+- **Buy Me a Coffee** is an Apple in-app purchase here (`TipJar`, consumable
+  `com.mukund.toolbelt.coffee`), not the web link, because of App Review rule
+  3.1.1. The button hides itself if the product can't be loaded.
+  `Toolbelt.storekit` lets you test it locally: run the `Toolbelt App Store`
+  scheme from Xcode.
 - **Finder Tools** ships a Finder Sync extension (`com.mukund.toolbelt.finder`,
   always sandboxed, in both builds). It only forwards menu picks to the app as
   `toolbelt://finder` URLs. Automatic signing registers its App ID and profile
@@ -88,9 +93,18 @@ Distribution certificates and the store profile the first time. Bump
 
 ## Store listing checklist
 
-- Privacy policy URL: `https://github.com/MukundTyagi/toolbelt/blob/main/PRIVACY.md`.
+- Privacy policy URL: `https://toolbelt.pulse-grid.app/privacy`.
+- Support URL: `https://toolbelt.pulse-grid.app/support`. Marketing URL:
+  `https://toolbelt.pulse-grid.app`.
+- License agreement: custom, pointing to `https://toolbelt.pulse-grid.app/terms`
+  (it includes Apple's required terms), or keep Apple's standard EULA.
+- In-app purchase: create a **Consumable** with product ID
+  `com.mukund.toolbelt.coffee`, reference name "Coffee tip", display name
+  "Buy Me a Coffee", price US$9.99 (or US$10.00 if offered), a screenshot of the
+  About pane for review, and attach it to the version you submit. The Paid Apps
+  agreement, tax and banking forms must be complete first.
 - App Privacy: **Data Not Collected** (AI requests go from the Mac straight to
-  the provider the user picks, with their own key).
+  the provider the user picks, with their own key; Apple handles tip purchases).
 - Category: Utilities (Productivity as secondary).
 - Screenshots: at least one 2880×1800 (or 1440×900) image; the ones in
   `docs/images` are a starting point.
