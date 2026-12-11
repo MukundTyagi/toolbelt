@@ -43,9 +43,18 @@ enum CloudSync {
         }
     }
 
-    nonisolated static let iCloudRoot = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
+    #if APP_STORE
+    /// The sandboxed build can't reach iCloud Drive's folder, so it syncs through
+    /// Toolbelt's own iCloud container (resolved off the main thread at launch).
+    nonisolated static var folder: URL {
+        (UbiquityContainer.shared.url ?? Sandbox.homeURL).appendingPathComponent("Sync", isDirectory: true)
+    }
+    static var available: Bool { UbiquityContainer.shared.url != nil }
+    #else
+    nonisolated static let iCloudRoot = Sandbox.homeURL.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
     nonisolated static var folder: URL { iCloudRoot.appendingPathComponent("Toolbelt/Sync", isDirectory: true) }
     static var available: Bool { FileManager.default.fileExists(atPath: iCloudRoot.path) }
+    #endif
     static var device: String {
         let name = Host.current().localizedName ?? "Mac"
         return name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
@@ -217,3 +226,23 @@ struct SyncSettingsSection: View {
         }
     }
 }
+
+#if APP_STORE
+/// Toolbelt's iCloud container. `url(forUbiquityContainerIdentifier:)` can block,
+/// so it's looked up once in the background; nil means iCloud is off (or the
+/// build has no iCloud entitlement).
+final class UbiquityContainer: @unchecked Sendable {
+    static let shared = UbiquityContainer()
+    private let lock = NSLock()
+    private var resolved: URL?
+
+    var url: URL? { lock.lock(); defer { lock.unlock() }; return resolved }
+
+    func resolve() {
+        DispatchQueue.global(qos: .utility).async {
+            let url = FileManager.default.url(forUbiquityContainerIdentifier: nil)
+            self.lock.lock(); self.resolved = url; self.lock.unlock()
+        }
+    }
+}
+#endif

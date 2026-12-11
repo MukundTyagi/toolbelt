@@ -147,6 +147,16 @@ private struct GeneralSettingsView: View {
                     }
                 }
             }
+            #if APP_STORE
+            // App Store rule 3.1.1: no links to outside payments (tips included) in the app.
+            Section("About") {
+                HStack {
+                    Text("Toolbelt is open source")
+                    Spacer()
+                    Button("View on GitHub") { NSWorkspace.shared.open(Links.repository) }
+                }
+            }
+            #else
             Section("Support Toolbelt") {
                 HStack {
                     VStack(alignment: .leading) {
@@ -162,6 +172,7 @@ private struct GeneralSettingsView: View {
                     .buttonStyle(.borderedProminent)
                 }
             }
+            #endif
             Section {
                 HStack {
                     Text("Toolbelt \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
@@ -214,6 +225,11 @@ struct PermissionsView: View {
                     detail: "Local weather (otherwise your city setting or time zone is used).",
                     granted: permissions.location,
                     action: permissions.requestLocation)
+            }
+            if Sandbox.isActive {
+                Section("Files") {
+                    FolderAccessList(caption: "The File Wheel and file search work inside these folders. Your home folder covers everything in it.")
+                }
             }
             Section("Tip") {
                 HStack(alignment: .top) {

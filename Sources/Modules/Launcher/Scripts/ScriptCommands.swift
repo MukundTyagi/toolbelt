@@ -69,11 +69,20 @@ struct ScriptCommand: Equatable {
 final class ScriptCommands {
     static let shared = ScriptCommands()
 
+    #if APP_STORE
+    /// The sandbox only runs user scripts from ~/Library/Application Scripts/<bundle id>,
+    /// which Toolbelt may read but not write: new scripts are saved there through a save panel.
+    nonisolated static let defaultFolder: URL = {
+        (try? FileManager.default.url(for: .applicationScriptsDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
+            ?? Sandbox.homeURL.appendingPathComponent("Library/Application Scripts/\(Bundle.main.bundleIdentifier ?? "com.mukund.toolbelt")", isDirectory: true)
+    }()
+    #else
     static let defaultFolder: URL = {
         let d = LauncherStore.defaultURL.deletingLastPathComponent().appendingPathComponent("Script Commands", isDirectory: true)
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
     }()
+    #endif
 
     private(set) var commands: [ScriptCommand] = []
     private var inlineOutput: [String: (text: String, date: Date)] = [:]
@@ -81,13 +90,17 @@ final class ScriptCommands {
     private var scannedAt = Date.distantPast
 
     func folders(_ settings: LauncherSettings) -> [String] {
+        #if APP_STORE
+        [Self.defaultFolder.path]
+        #else
         [Self.defaultFolder.path] + settings.scriptFolders
+        #endif
     }
 
     func rescan(_ settings: LauncherSettings) {
         var out: [ScriptCommand] = []
         for folder in folders(settings) {
-            let url = URL(fileURLWithPath: (folder as NSString).expandingTildeInPath)
+            let url = URL(fileURLWithPath: Sandbox.expandTilde(folder))
             let files = (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])) ?? []
             for f in files where !f.lastPathComponent.hasSuffix(".template") {
                 guard let h = try? FileHandle(forReadingFrom: f) else { continue }
@@ -178,8 +191,18 @@ final class ScriptCommands {
         \(body)
 
         """
-        let url = Self.defaultFolder.appendingPathComponent("\(slug.isEmpty ? "script" : slug).\(ext)")
+        let fileName = "\(slug.isEmpty ? "script" : slug).\(ext)"
+        #if APP_STORE
+        let panel = NSSavePanel()
+        panel.directoryURL = Self.defaultFolder
+        panel.nameFieldStringValue = fileName
+        panel.message = "Save the script here, in Toolbelt's Application Scripts folder: it's the only place the Mac App Store version can run scripts from."
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        #else
+        let url = Self.defaultFolder.appendingPathComponent(fileName)
         guard !FileManager.default.fileExists(atPath: url.path) else { return url }
+        #endif
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
@@ -191,6 +214,56 @@ final class ScriptCommands {
 enum ScriptRunner {
     struct Result { var status: Int32; var output: String; var error: String }
 
+    #if APP_STORE
+    /// Sandboxed: scripts run outside the sandbox through NSUserUnixTask, which
+    /// only accepts executables in the Application Scripts folder.
+    static func run(_ cmd: ScriptCommand, arguments: [String], timeout: TimeInterval = 60) -> Result {
+        let url = URL(fileURLWithPath: cmd.path)
+        guard FileManager.default.isExecutableFile(atPath: cmd.path) else {
+            return Result(status: -1, output: "", error: "Make the script executable: chmod +x \"\(url.lastPathComponent)\"")
+        }
+        let task: NSUserUnixTask
+        do { task = try NSUserUnixTask(url: url) } catch {
+            return Result(status: -1, output: "", error: "Scripts must be in Toolbelt's Application Scripts folder (\(Sandbox.abbreviate(ScriptCommands.defaultFolder.path))).")
+        }
+        let out = Pipe(), err = Pipe()
+        task.standardOutput = out.fileHandleForWriting
+        task.standardError = err.fileHandleForWriting
+        // FileHandle.nullDevice can't cross to the task's XPC service (it throws); a real /dev/null can.
+        task.standardInput = FileHandle(forReadingAtPath: "/dev/null")
+        var outData = Data(), errData = Data()
+        let group = DispatchGroup()
+        group.enter(); DispatchQueue.global().async { outData = out.fileHandleForReading.readDataToEndOfFile(); group.leave() }
+        group.enter(); DispatchQueue.global().async { errData = err.fileHandleForReading.readDataToEndOfFile(); group.leave() }
+        let done = DispatchSemaphore(value: 0)
+        let failure = LockedBox<Error?>(nil)
+        task.execute(withArguments: arguments) { error in failure.value = error; done.signal() }
+        let finished = done.wait(timeout: .now() + timeout) == .success
+        // Our copies of the write ends keep the readers waiting until closed.
+        try? out.fileHandleForWriting.close()
+        try? err.fileHandleForWriting.close()
+        _ = group.wait(timeout: .now() + 2)
+        var errText = String(data: errData, encoding: .utf8) ?? ""
+        let status: Int32
+        if !finished {
+            status = -1
+            errText += errText.isEmpty ? "Timed out after \(Int(timeout)) s" : ""
+        } else if let e = failure.value as NSError? {
+            // The exit status only appears in the reason text: "Script task exited with status 3".
+            let reason = e.userInfo[NSLocalizedFailureReasonErrorKey] as? String ?? ""
+            if let r = reason.range(of: #"status (\d+)"#, options: .regularExpression),
+               let n = Int32(reason[r].dropFirst("status ".count)) {
+                status = n
+            } else {
+                status = 1
+                if errText.isEmpty { errText = e.localizedDescription }
+            }
+        } else {
+            status = 0
+        }
+        return Result(status: status, output: String(data: outData, encoding: .utf8) ?? "", error: errText)
+    }
+    #else
     static func run(_ cmd: ScriptCommand, arguments: [String], timeout: TimeInterval = 60) -> Result {
         let p = Process()
         let fm = FileManager.default
@@ -213,7 +286,7 @@ enum ScriptRunner {
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + (env["PATH"] ?? "")
         env["LANG"] = env["LANG"] ?? "en_US.UTF-8"
         p.environment = env
-        let dir = cmd.currentDirectory.map { ($0 as NSString).expandingTildeInPath } ?? (cmd.path as NSString).deletingLastPathComponent
+        let dir = cmd.currentDirectory.map { Sandbox.expandTilde($0) } ?? (cmd.path as NSString).deletingLastPathComponent
         p.currentDirectoryURL = URL(fileURLWithPath: dir.hasPrefix("/") ? dir : ((cmd.path as NSString).deletingLastPathComponent as NSString).appendingPathComponent(dir))
         let out = Pipe(), err = Pipe()
         p.standardOutput = out
@@ -231,6 +304,18 @@ enum ScriptRunner {
         p.waitUntilExit()
         return Result(status: p.terminationStatus, output: String(data: outData, encoding: .utf8) ?? "",
                       error: String(data: errData, encoding: .utf8) ?? "")
+    }
+    #endif
+}
+
+/// A value shared with a callback on another thread.
+final class LockedBox<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _value: T
+    init(_ value: T) { _value = value }
+    var value: T {
+        get { lock.lock(); defer { lock.unlock() }; return _value }
+        set { lock.lock(); _value = newValue; lock.unlock() }
     }
 }
 

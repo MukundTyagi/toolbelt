@@ -45,7 +45,7 @@ enum QuicklinksProvider {
     }
 
     static func icon(for q: Quicklink) -> ItemIcon {
-        if q.isFileLink { return .file((q.link as NSString).expandingTildeInPath) }
+        if q.isFileLink { return .file(Sandbox.expandTilde(q.link)) }
         if let host = host(q), let img = Favicons.cached(host) { return .image(img) }
         if let host = host(q) { Favicons.fetch(host) }
         if let app = q.app { return .file(app) }
@@ -78,7 +78,7 @@ extension LauncherController {
         let go: ([String: String]) -> Void = { [weak self] values in
             let r = Placeholders.resolve(q.link, context: SnippetExpander.placeholderContext(arguments: values, encode: !q.isFileLink))
             let target = r.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            let url: URL? = q.isFileLink ? URL(fileURLWithPath: (target as NSString).expandingTildeInPath) : URL(string: target)
+            let url: URL? = q.isFileLink ? URL(fileURLWithPath: Sandbox.expandTilde(target)) : URL(string: target)
             guard let url else { HUD.shared.failure("Couldn't open the link", detail: target); return }
             if let app = q.app {
                 NSWorkspace.shared.open([url], withApplicationAt: URL(fileURLWithPath: app), configuration: NSWorkspace.OpenConfiguration())

@@ -165,7 +165,7 @@ enum SnippetImporter {
 
     /// macOS Text Replacements (System Settings → Keyboard → Text Replacements).
     static func macTextReplacements() -> [Item] {
-        let path = NSHomeDirectory() + "/Library/KeyboardServices/TextReplacements.db"
+        let path = Sandbox.home + "/Library/KeyboardServices/TextReplacements.db"
         guard FileManager.default.fileExists(atPath: path) else { return [] }
         var db: OpaquePointer?
         guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else { sqlite3_close(db); return [] }

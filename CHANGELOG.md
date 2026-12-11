@@ -4,6 +4,16 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Added
+
+- A sandboxed Mac App Store build (scheme `Toolbelt App Store`, configurations `AppStoreDebug` and `AppStore`), with `Scripts/appstore.sh` to archive and upload it. See [docs/app-store.md](docs/app-store.md).
+- In that build: folder access you grant once (Settings → Permissions → Files), scripts run from Toolbelt's Application Scripts folder, and sync through Toolbelt's own iCloud container.
+- PRIVACY.md.
+
+### Changed
+
+- Home-folder paths now use the real home folder everywhere, so they stay right inside the sandbox.
+
 ## [0.1.1] - 2026-12-11
 
 ### Added

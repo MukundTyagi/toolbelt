@@ -9,9 +9,19 @@ packages:
     from: 0.14.6
 # Signing lives in Config/Signing.xcconfig (ad-hoc by default; your own
 # certificate goes in the untracked Config/Local.xcconfig).
+# Two flavours from one codebase: Debug/Release are the GitHub build
+# (not sandboxed); AppStoreDebug/AppStore are the sandboxed Mac App Store
+# build, compiled with the APP_STORE flag and its own entitlements.
+configs:
+  Debug: debug
+  Release: release
+  AppStoreDebug: debug
+  AppStore: release
 configFiles:
   Debug: Config/Signing.xcconfig
   Release: Config/Signing.xcconfig
+  AppStoreDebug: Config/Signing.xcconfig
+  AppStore: Config/Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -29,13 +39,6 @@ targets:
       - Resources
     dependencies:
       - package: SDWebImageWebPCoder
-    entitlements:
-      path: Sources/Toolbelt.entitlements
-      properties:
-        com.apple.security.automation.apple-events: true
-        com.apple.security.personal-information.calendars: true
-        com.apple.security.personal-information.location: true
-        com.apple.security.device.audio-input: true
     info:
       path: Sources/Info.plist
       properties:
@@ -52,6 +55,7 @@ targets:
         NSLocationWhenInUseUsageDescription: The launcher's Weather widget shows the weather where you are.
         NSMicrophoneUsageDescription: Dictation listens while you hold the talk key and turns your speech into text.
         NSSpeechRecognitionUsageDescription: Dictation turns your speech into text, on this Mac when your language supports it.
+        ITSAppUsesNonExemptEncryption: false
         CFBundleURLTypes:
           - CFBundleURLName: com.mukund.toolbelt
             CFBundleURLSchemes: [toolbelt]
@@ -59,7 +63,14 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mukund.toolbelt
         GENERATE_INFOPLIST_FILE: NO
+        # Hand-maintained (not generated) so the App Store configs can swap them.
+        CODE_SIGN_ENTITLEMENTS: Sources/Toolbelt.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        AppStoreDebug: &appstore
+          CODE_SIGN_ENTITLEMENTS: Sources/Toolbelt-AppStore.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_STORE
+        AppStore: *appstore
   ToolbeltTests:
     type: bundle.unit-test
     platform: macOS
@@ -73,6 +84,22 @@ targets:
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Toolbelt.app/Contents/MacOS/Toolbelt
         BUNDLE_LOADER: $(TEST_HOST)
 schemes:
+  Toolbelt App Store:
+    build:
+      targets:
+        Toolbelt: all
+        ToolbeltTests: [test]
+    run:
+      config: AppStoreDebug
+    test:
+      config: AppStoreDebug
+      targets: [ToolbeltTests]
+    profile:
+      config: AppStore
+    analyze:
+      config: AppStoreDebug
+    archive:
+      config: AppStore
   Toolbelt:
     build:
       targets:

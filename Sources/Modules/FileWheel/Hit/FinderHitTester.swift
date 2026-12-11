@@ -172,7 +172,7 @@ enum FinderHitTester {
             }
         } else {
             // No window: the Desktop.
-            folders.append(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop", isDirectory: true))
+            folders.append(Sandbox.homeURL.appendingPathComponent("Desktop", isDirectory: true))
         }
 
         for name in names {
@@ -318,6 +318,9 @@ enum FinderHitTester {
     }
 
     private static func exists(_ url: URL) -> Bool {
-        FileManager.default.fileExists(atPath: url.path)
+        if FileManager.default.fileExists(atPath: url.path) { return true }
+        // The sandbox hides files outside the granted folders, so trust what
+        // Finder reports; the wheel asks for access before acting on it.
+        return Sandbox.isActive
     }
 }

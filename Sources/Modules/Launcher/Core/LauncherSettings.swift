@@ -13,6 +13,11 @@ final class LauncherSettings: ObservableObject {
     @Published var showWidgets: Bool { didSet { d.set(showWidgets, forKey: "launcher.widgets.show") } }
     @Published var filesInRoot: Bool { didSet { d.set(filesInRoot, forKey: "launcher.files.root") } }
     @Published var fileScopes: [String] { didSet { d.set(fileScopes, forKey: "launcher.files.scopes") } }
+    /// Folders file search looks in. In the sandboxed build these are the
+    /// folders the user has granted Toolbelt access to.
+    var searchScopes: [String] {
+        Sandbox.isActive ? FolderAccess.shared.folders.map(\.path) : fileScopes
+    }
     @Published var respectIgnoreFiles: Bool { didSet { d.set(respectIgnoreFiles, forKey: "launcher.files.gitignore") } }
     /// Seconds after closing before the launcher goes back to an empty search.
     @Published var resetAfter: Double { didSet { d.set(resetAfter, forKey: "launcher.resetAfter") } }
@@ -79,12 +84,14 @@ final class LauncherSettings: ObservableObject {
             "launcher.dictation.key": 0,
             "launcher.dictation.cleanup": false,
             "launcher.hotkey.code": kVK_Space,
-            "launcher.hotkey.mods": Int(NSEvent.ModifierFlags.command.rawValue),
-            "launcher.hotkey.display": "⌘Space",
+            // The sandboxed build can't tell whether Spotlight still holds ⌘Space,
+            // so it starts on ⌥Space, which nothing claims by default.
+            "launcher.hotkey.mods": Int(Self.defaultHotkeyModifiers.rawValue),
+            "launcher.hotkey.display": Self.defaultHotkeyModifiers == .option ? "⌥Space" : "⌘Space",
             "launcher.compact": false,
             "launcher.widgets.show": true,
             "launcher.files.root": true,
-            "launcher.files.scopes": [NSHomeDirectory()],
+            "launcher.files.scopes": [Sandbox.home],
             "launcher.files.gitignore": false,
             "launcher.resetAfter": 60.0,
             "launcher.weather.city": "",
@@ -123,7 +130,7 @@ final class LauncherSettings: ObservableObject {
         compactMode = d.bool(forKey: "launcher.compact")
         showWidgets = d.bool(forKey: "launcher.widgets.show")
         filesInRoot = d.bool(forKey: "launcher.files.root")
-        fileScopes = d.stringArray(forKey: "launcher.files.scopes") ?? [NSHomeDirectory()]
+        fileScopes = d.stringArray(forKey: "launcher.files.scopes") ?? [Sandbox.home]
         respectIgnoreFiles = d.bool(forKey: "launcher.files.gitignore")
         resetAfter = d.double(forKey: "launcher.resetAfter")
         weatherCity = d.string(forKey: "launcher.weather.city") ?? ""
@@ -142,7 +149,11 @@ final class LauncherSettings: ObservableObject {
         emojiSkinTone = d.integer(forKey: "launcher.emoji.tone")
         scriptFolders = d.stringArray(forKey: "launcher.scripts.folders") ?? []
         doubleTapModifier = d.string(forKey: "launcher.doubletap") ?? "none"
+        #if APP_STORE
+        hyperKey = false
+        #else
         hyperKey = d.bool(forKey: "launcher.hyper")
+        #endif
         hyperIncludesShift = d.bool(forKey: "launcher.hyper.shift")
         hyperQuickPress = d.string(forKey: "launcher.hyper.quick") ?? "escape"
     }
@@ -158,7 +169,17 @@ final class LauncherSettings: ObservableObject {
     }
 
     /// Is Spotlight's own "Show Spotlight search" shortcut on and set to ⌘Space?
+    static var defaultHotkeyModifiers: NSEvent.ModifierFlags {
+        #if APP_STORE
+        .option
+        #else
+        .command
+        #endif
+    }
+
     static var spotlightOwnsCommandSpace: Bool {
+        // Spotlight's settings live outside the sandbox: assume the user turned it off.
+        if Sandbox.isActive { return false }
         guard let hotkeys = UserDefaults(suiteName: "com.apple.symbolichotkeys")?.dictionary(forKey: "AppleSymbolicHotKeys"),
               let entry = hotkeys["64"] as? [String: Any] else {
             return true   // never customised: on by default

@@ -142,6 +142,14 @@ final class FileWheelModule: ToolModule {
     }
 
     func openWheel(for urls: [URL], trigger: OpenTrigger, at point: CGPoint? = nil) {
+        // A first-time access panel outlives the fn hold, so open in click mode after one.
+        var trigger = trigger
+        if !urls.allSatisfy(FolderAccess.shared.covers) { trigger = .click }
+        guard FolderAccess.shared.ensureAccess(to: urls, reason: FileWheelModule.accessReason) else {
+            HUD.shared.failure("Toolbelt can't use that folder yet",
+                               detail: "Allow access to it (or your home folder) to use the File Wheel there.")
+            return
+        }
         let urls = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
         guard !urls.isEmpty else { return }
         let actions = ActionRegistry.actions(for: urls, hidden: settings.hiddenActions)
@@ -160,6 +168,8 @@ final class FileWheelModule: ToolModule {
     }
 
     /// For testing without a Finder hover: pick files and open the wheel mid-screen.
+    static let accessReason = "The File Wheel converts and edits files in place, so Toolbelt needs access to the folder they're in. Choose your home folder to use the wheel anywhere inside it."
+
     func pickFilesAndOpen() {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
@@ -353,6 +363,7 @@ struct FileWheelSettingsView: View {
             }
 
             Section("Extras") {
+                #if !APP_STORE
                 LabeledContent("ffmpeg") {
                     if FFmpegBridge.isAvailable {
                         Label("Found — WebM, MKV, MP3 and size-targeted video enabled", systemImage: "checkmark.circle.fill")
@@ -362,6 +373,7 @@ struct FileWheelSettingsView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                #endif
                 Toggle("Show hover inspector (debug: shows the detected file next to the pointer)", isOn: $settings.showInspector)
                 Button("Open the wheel for chosen files…", action: openTest)
             }

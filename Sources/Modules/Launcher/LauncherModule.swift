@@ -270,26 +270,34 @@ struct LauncherSettingsView: View {
                     Label("Ready: \(settings.hotkeyDisplay) opens the launcher.", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                 }
+                if Sandbox.isActive {
+                    Text("To use ⌘Space, first turn off Spotlight's shortcut in Keyboard → Keyboard Shortcuts → Spotlight.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Button("Try It Now") { module.controller.show() }
             }
             Section("Search") {
                 Toggle("Show files in root search", isOn: $settings.filesInRoot)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Search files in")
-                    ForEach(settings.fileScopes, id: \.self) { scope in
-                        HStack {
-                            Image(systemName: "folder")
-                            Text(scope.replacingOccurrences(of: NSHomeDirectory(), with: "~"))
-                            Spacer()
-                            if settings.fileScopes.count > 1 {
-                                Button { settings.fileScopes.removeAll { $0 == scope } } label: { Image(systemName: "minus.circle") }
-                                    .buttonStyle(.borderless)
+                if Sandbox.isActive {
+                    FolderAccessList(caption: "File search looks in the folders you've allowed Toolbelt to use.")
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Search files in")
+                        ForEach(settings.fileScopes, id: \.self) { scope in
+                            HStack {
+                                Image(systemName: "folder")
+                                Text(scope.replacingOccurrences(of: Sandbox.home, with: "~"))
+                                Spacer()
+                                if settings.fileScopes.count > 1 {
+                                    Button { settings.fileScopes.removeAll { $0 == scope } } label: { Image(systemName: "minus.circle") }
+                                        .buttonStyle(.borderless)
+                                }
                             }
                         }
+                        Button("Add Folder…") { addScope() }
+                        Text("Hidden folders, Library, caches, node_modules, build and dist folders are always skipped.")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
-                    Button("Add Folder…") { addScope() }
-                    Text("Hidden folders, Library, caches, node_modules, build and dist folders are always skipped.")
-                        .font(.caption).foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Toggle("Also skip what .gitignore files exclude", isOn: $settings.respectIgnoreFiles)
@@ -384,17 +392,17 @@ struct LauncherSettingsView: View {
                     ForEach(ScriptCommands.shared.folders(settings), id: \.self) { folder in
                         HStack {
                             Image(systemName: "folder")
-                            Text(folder.replacingOccurrences(of: NSHomeDirectory(), with: "~")).lineLimit(1).truncationMode(.middle)
+                            Text(folder.replacingOccurrences(of: Sandbox.home, with: "~")).lineLimit(1).truncationMode(.middle)
                             Spacer()
                             Button("Show") { NSWorkspace.shared.open(URL(fileURLWithPath: folder)) }.buttonStyle(.borderless)
-                            if settings.scriptFolders.contains(folder) {
+                            if settings.scriptFolders.contains(folder), !Sandbox.isActive {
                                 Button { settings.scriptFolders.removeAll { $0 == folder } } label: { Image(systemName: "minus.circle") }
                                     .buttonStyle(.borderless)
                             }
                         }
                     }
                     HStack {
-                        Button("Add Folder…") { addScriptFolder() }
+                        if !Sandbox.isActive { Button("Add Folder…") { addScriptFolder() } }
                         Button("Reload") { module.reloadEverything() }
                         Spacer()
                         Text("\(ScriptCommands.shared.commands.count) found").foregroundStyle(.secondary)
@@ -402,6 +410,10 @@ struct LauncherSettingsView: View {
                 }
                 Text("Scripts with Raycast-style “@raycast.title” comments become launcher commands (modes: fullOutput, compact, silent, inline; up to 3 arguments).")
                     .font(.caption).foregroundStyle(.secondary)
+                if Sandbox.isActive {
+                    Text("The Mac App Store version runs scripts only from this folder, and they must be executable (chmod +x).")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             AISettingsSection(settings: settings)
             DictationSettingsSection(settings: settings)
@@ -411,6 +423,7 @@ struct LauncherSettingsView: View {
                     Text("Off").tag("none"); Text("⌘ Command").tag("command"); Text("⌥ Option").tag("option")
                     Text("⌃ Control").tag("control"); Text("⇧ Shift").tag("shift")
                 }
+                #if !APP_STORE
                 Toggle("Hyper Key: Caps Lock becomes ⌃⌥⌘", isOn: $settings.hyperKey)
                 if settings.hyperKey {
                     Toggle("Include ⇧ Shift (⌃⌥⇧⌘)", isOn: $settings.hyperIncludesShift)
@@ -420,6 +433,7 @@ struct LauncherSettingsView: View {
                 }
                 Text("The Hyper Key remaps Caps Lock with macOS's hidutil until Toolbelt quits or you turn it off; your other key remaps are kept. It needs Accessibility. Then record shortcuts like Hyper+T for anything.")
                     .font(.caption).foregroundStyle(.secondary)
+                #endif
             }
             Section("Data") {
                 HStack {

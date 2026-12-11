@@ -282,6 +282,9 @@ final class LauncherM2Tests: XCTestCase {
     }
 
     func testScriptRunnerRunsWithArguments() throws {
+        if Sandbox.isActive {
+            throw XCTSkip("The sandboxed build runs scripts only from its Application Scripts folder, which tests can't write to")
+        }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }

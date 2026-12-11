@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac App Store build only (AppStore / AppStoreDebug configurations). -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- AI providers, weather, currency rates. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- Folders the user grants once (File Wheel, file search), kept as bookmarks. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+	<key>com.apple.security.personal-information.location</key>
+	<true/>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<!-- Finder selection, Empty Trash/Eject, dark mode, focus site blocking and
+	     the {browser-url} snippet placeholder. -->
+	<key>com.apple.security.temporary-exception.apple-events</key>
+	<array>
+		<string>com.apple.finder</string>
+		<string>com.apple.systemevents</string>
+		<string>com.apple.loginwindow</string>
+		<string>com.apple.Safari</string>
+		<string>com.google.Chrome</string>
+		<string>company.thebrowser.Browser</string>
+		<string>com.brave.Browser</string>
+		<string>com.microsoft.edgemac</string>
+	</array>
+</dict>
+</plist>

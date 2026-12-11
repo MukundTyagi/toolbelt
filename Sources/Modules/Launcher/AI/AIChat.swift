@@ -640,7 +640,14 @@ struct AIChatView: View {
             }
             HStack(alignment: .bottom, spacing: 10) {
                 Menu {
-                    Button("Selected Finder Files") { session.pendingAttachments += Attachments.finderSelection() }
+                    Button("Selected Finder Files") {
+                        let paths = Attachments.finderSelection()
+                        // The sandboxed build may read them only inside a granted folder.
+                        if FolderAccess.shared.ensureAccess(to: paths.map { URL(fileURLWithPath: $0) },
+                                                            reason: "To attach Finder files, Toolbelt needs access to the folder they're in.") {
+                            session.pendingAttachments += paths
+                        }
+                    }
                     Button("Take Screenshot…") {
                         Task { if let p = await Attachments.captureScreenshot() { session.pendingAttachments.append(p) } }
                     }

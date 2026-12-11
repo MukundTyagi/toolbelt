@@ -25,7 +25,8 @@ Toolbelt needs Accessibility and Input Monitoring, and macOS ties those grants t
 
 - Out of the box the build is **ad-hoc signed** (`Config/Signing.xcconfig`). It builds on any Mac, but the signature changes on every build, so macOS asks for the permissions again after each rebuild.
 - To keep your grants, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and put your own certificate in it (`security find-identity -v -p codesigning` lists them). A free Apple ID "Apple Development" certificate is enough. `Local.xcconfig` is gitignored.
-- Entitlements are generated from `project.yml` (`entitlements.properties`). Add new ones there; edits to `Sources/Toolbelt.entitlements` are overwritten.
+- Entitlements are plain files: `Sources/Toolbelt.entitlements` for the GitHub build and `Sources/Toolbelt-AppStore.entitlements` for the sandboxed Mac App Store build. A new capability usually belongs in both.
+- The Mac App Store build (scheme `Toolbelt App Store`) is covered in [app-store.md](app-store.md).
 
 ## Making a release
 

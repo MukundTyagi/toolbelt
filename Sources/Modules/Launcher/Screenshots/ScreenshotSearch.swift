@@ -18,11 +18,11 @@ final class ScreenshotIndex: ObservableObject {
     /// The folder macOS saves screenshots to (Screenshot app → Options), else the Desktop.
     nonisolated static var folder: URL {
         if let loc = UserDefaults(suiteName: "com.apple.screencapture")?.string(forKey: "location"), !loc.isEmpty {
-            let path = (loc as NSString).expandingTildeInPath
+            let path = Sandbox.expandTilde(loc)
             var isDir: ObjCBool = false
             if FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue { return URL(fileURLWithPath: path) }
         }
-        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
+        return Sandbox.homeURL.appendingPathComponent("Desktop")
     }
 
     nonisolated static func isScreenshot(_ name: String) -> Bool {
@@ -109,6 +109,18 @@ extension LauncherController {
             await MainActor.run {
                 let results = ScreenshotIndex.search(q.trimmingCharacters(in: .whitespaces))
                 var sections: [SearchSection] = []
+                if !FolderAccess.shared.covers(ScreenshotIndex.folder) {
+                    sections.append(SearchSection(title: "", items: [SearchItem(id: "shots:access", title: "Allow Toolbelt to Read Your Screenshots…",
+                        subtitle: "Choose your Desktop, your screenshots folder or your home folder",
+                        icon: .symbol("folder.badge.plus", .blue), kind: .info, actions: [
+                            LauncherAction("Choose Folder…", symbol: "folder.badge.plus") { c in
+                                c.hide()
+                                guard FolderAccess.shared.requestFolder(message: "Toolbelt reads the text in your screenshots on this Mac so you can search them.",
+                                                                        startingAt: ScreenshotIndex.folder) != nil else { return }
+                                c.show()
+                                c.openScreenshotSearch()
+                            }])]))
+                }
                 if idx.indexing {
                     sections.append(SearchSection(title: "", items: [SearchItem(id: "shots:progress", title: "Reading text in screenshots… \(idx.done) of \(idx.total)",
                         icon: .symbol("text.viewfinder", .gray), kind: .info, actions: [])]))

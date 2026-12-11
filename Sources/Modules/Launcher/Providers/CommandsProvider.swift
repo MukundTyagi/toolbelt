@@ -14,8 +14,8 @@ enum CommandsProvider {
             "launcher-settings": .toolbelt, "toolbelt-settings": .toolbelt, "quit-toolbelt": .toolbelt,
             "system-settings": .app("com.apple.systempreferences", else: .symbol("gearshape.2", .gray)),
             "screen-saver": .app("com.apple.ScreenSaver.Engine", else: .symbol("sparkles.tv", .indigo)),
-            "open-trash": .image(NSWorkspace.shared.icon(forFile: (NSHomeDirectory() as NSString).appendingPathComponent(".Trash"))),
-            "empty-trash": .image(NSWorkspace.shared.icon(forFile: (NSHomeDirectory() as NSString).appendingPathComponent(".Trash"))),
+            "open-trash": .image(NSWorkspace.shared.icon(forFile: (Sandbox.home as NSString).appendingPathComponent(".Trash"))),
+            "empty-trash": .image(NSWorkspace.shared.icon(forFile: (Sandbox.home as NSString).appendingPathComponent(".Trash"))),
             "script-folder": .file(ScriptCommands.defaultFolder.path),
         ]
         func cmd(_ id: String, _ title: String, _ symbol: String, _ color: Color = .gray, subtitle: String = "",
@@ -189,7 +189,7 @@ enum CommandsProvider {
             }
         }
         cmd("open-trash", "Open Trash", "trash", .gray, keywords: ["bin"]) { _ in
-            NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash"))
+            NSWorkspace.shared.open(Sandbox.homeURL.appendingPathComponent(".Trash"))
         }
         cmd("toggle-dark-mode", "Toggle Dark Mode", "circle.lefthalf.filled", .indigo, keywords: ["appearance", "light mode", "theme"]) { _ in
             SystemControl.appleScript("tell application \"System Events\" to tell appearance preferences to set dark mode to not dark mode")

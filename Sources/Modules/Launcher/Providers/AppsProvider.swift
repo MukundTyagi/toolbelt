@@ -14,7 +14,7 @@ final class AppsProvider: @unchecked Sendable {
 
     static let folders: [String] = [
         "/Applications", "/Applications/Utilities", "/System/Applications", "/System/Applications/Utilities",
-        NSHomeDirectory() + "/Applications", "/System/Library/CoreServices/Applications",
+        Sandbox.home + "/Applications", "/System/Library/CoreServices/Applications",
     ]
     static let extraApps = ["/System/Library/CoreServices/Finder.app"]
 
@@ -65,7 +65,7 @@ final class AppsProvider: @unchecked Sendable {
             for name in names {
                 let path = (folder as NSString).appendingPathComponent(name)
                 if name.hasSuffix(".app") { add(path) }
-                else if !name.hasPrefix("."), folder.hasPrefix("/Applications") || folder.hasPrefix(NSHomeDirectory()),
+                else if !name.hasPrefix("."), folder.hasPrefix("/Applications") || folder.hasPrefix(Sandbox.home),
                         let inner = try? fm.contentsOfDirectory(atPath: path) {
                     // One level of subfolders ("/Applications/Microsoft Office/…").
                     for i in inner where i.hasSuffix(".app") { add((path as NSString).appendingPathComponent(i)) }

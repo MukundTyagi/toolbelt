@@ -37,7 +37,7 @@ final class FileSearch: @unchecked Sendable {
         guard MDQueryExecute(mdq, CFOptionFlags(kMDQuerySynchronous.rawValue)) else { return [] }
         let count = MDQueryGetResultCount(mdq)
         var hits: [(Hit, Int)] = []
-        let home = NSHomeDirectory()
+        let home = Sandbox.home
         let joined = words.joined(separator: " ")
         for i in 0..<count {
             guard let raw = MDQueryGetResultAtIndex(mdq, i) else { continue }
@@ -141,7 +141,7 @@ final class FileSearch: @unchecked Sendable {
     @MainActor
     static func fileItem(path: String, isFolder: Bool) -> SearchItem {
         let url = URL(fileURLWithPath: path)
-        let parent = (path as NSString).deletingLastPathComponent.replacingOccurrences(of: NSHomeDirectory(), with: "~")
+        let parent = (path as NSString).deletingLastPathComponent.replacingOccurrences(of: Sandbox.home, with: "~")
         var actions: [LauncherAction] = [
             LauncherAction(isFolder ? "Open Folder" : "Open File", symbol: "arrow.up.forward.square") { _ in NSWorkspace.shared.open(url) },
             LauncherAction("Show in Finder", symbol: "folder", shortcut: .cmdReturn) { _ in NSWorkspace.shared.activateFileViewerSelecting([url]) },

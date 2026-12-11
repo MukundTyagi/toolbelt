@@ -110,7 +110,10 @@ enum FFmpegLocator {
             dir = parent
         }
 
-        // 3. A system install, if the user has one.
+        // 3. A system install, if the user has one. The sandboxed build can't run it.
+        #if APP_STORE
+        return result
+        #endif
         result.append(contentsOf: [
             "/opt/homebrew/bin/\(name)",
             "/usr/local/bin/\(name)",

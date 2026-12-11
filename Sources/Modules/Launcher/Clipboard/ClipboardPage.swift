@@ -169,7 +169,7 @@ extension LauncherController {
             meta.append(("Size", ByteCountFormatter.string(fromByteCount: Int64(e.size), countStyle: .file)))
             if let ocr = e.ocr, !ocr.isEmpty { meta.append(("Text found", "\(ocr.split(separator: "\n").count) lines")) }
         case .file:
-            meta.append(("Path", e.text.split(separator: "\n").first.map { String($0).replacingOccurrences(of: NSHomeDirectory(), with: "~") } ?? ""))
+            meta.append(("Path", e.text.split(separator: "\n").first.map { String($0).replacingOccurrences(of: Sandbox.home, with: "~") } ?? ""))
         case .color:
             if let c = ColorParser.parse(e.text) { meta.append(("HEX", c.hexString)); meta.append(("RGB", c.rgbString)) }
         }

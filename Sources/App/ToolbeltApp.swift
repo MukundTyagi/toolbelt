@@ -29,6 +29,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !Self.isRunningTests else { return }
+        #if APP_STORE
+        _ = FolderAccess.shared          // reopen the folders the user granted
+        UbiquityContainer.shared.resolve()
+        #endif
         DispatchQueue.global(qos: .utility).async {
             InPlace.purge()
             StagingRegistry.sweep()

@@ -46,6 +46,9 @@ enum HyperKeyMapping {
     static var isApplied: Bool { current().contains(Pair(src: capsLock, dst: f18)) }
 
     static func apply(enable: Bool) {
+        #if APP_STORE
+        return   // hidutil can't change key mappings from the sandbox
+        #endif
         let now = current()
         let next = merged(now, enable: enable)
         guard next != now else { return }

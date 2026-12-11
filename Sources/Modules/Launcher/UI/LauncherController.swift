@@ -184,7 +184,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
         reloadContext()
         rootSearch()
         // Wake Spotlight so the first real file search is fast.
-        let scopes = settings.fileScopes
+        let scopes = settings.searchScopes
         fileQueue.async { [files] in _ = files.search("readme", scopes: scopes, limit: 1, substring: false) }
     }
 
@@ -360,8 +360,9 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
         lastSearchMs = (CACurrentMediaTime() - start) * 1000
 
         guard settings.filesInRoot, q.count >= 2, Calculator.evaluate(q) == nil || !q.contains(where: \.isNumber) else { return }
+        let scopes = settings.searchScopes
+        guard !scopes.isEmpty else { return }
         isSearchingFiles = true
-        let scopes = settings.fileScopes
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             let t = CACurrentMediaTime()
@@ -602,16 +603,20 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
     }
 
     func openFileSearch(query initial: String = "") {
-        let scopes = settings.fileScopes
+        let settings = self.settings
         let files = self.files
         files.respectIgnoreFiles = settings.respectIgnoreFiles
         push(LauncherPage(title: "Search Files", placeholder: "Search files and folders by name or contents…",
                           icon: .symbol("doc.text.magnifyingglass", .blue), kind: .list({ q in
             let trimmed = q.trimmingCharacters(in: .whitespaces)
+            let scopes = await MainActor.run { settings.searchScopes }
             guard trimmed.count >= 2 else {
-                let recent = await Task.detached { RecentFiles.recent(limit: 20) }.value
+                let recentScopes = Sandbox.isActive ? scopes : [Sandbox.home]
+                if recentScopes.isEmpty { return [FolderAccess.promptSection()] }
+                let recent = await Task.detached { RecentFiles.recent(limit: 20, scopes: recentScopes) }.value
                 return [SearchSection(title: "Recent Files", items: recent.map { FileSearch.fileItem(path: $0.path, isFolder: $0.isFolder) })]
             }
+            if scopes.isEmpty { return [FolderAccess.promptSection()] }
             try? await Task.sleep(nanoseconds: 80_000_000)
             let (byName, byContents) = await Task.detached { () -> ([FileSearch.Hit], [FileSearch.Hit]) in
                 let names = files.search(trimmed, scopes: scopes, limit: 40)
@@ -642,7 +647,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
             var items = entries.sorted { $0.2 > $1.2 }.map { FileSearch.fileItem(path: $0.0, isFolder: $0.1) }
             if !q.isEmpty { items = Ranker.rank(items, query: q, context: Ranker.Context()) }
             if items.isEmpty { return [SearchSection(title: "", items: [SearchItem(id: "empty", title: q.isEmpty ? "Empty folder" : "No matches", icon: .symbol("folder", .gray), kind: .info, actions: [])])] }
-            return [SearchSection(title: path.replacingOccurrences(of: NSHomeDirectory(), with: "~"), items: items)]
+            return [SearchSection(title: path.replacingOccurrences(of: Sandbox.home, with: "~"), items: items)]
         })))
         if let select {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.selectItem(id: "file:" + select) }
@@ -1048,10 +1053,10 @@ extension Notification.Name {
 
 /// Recently used files from Spotlight (for the empty Search Files page).
 enum RecentFiles {
-    static func recent(limit: Int) -> [FileSearch.Hit] {
+    static func recent(limit: Int, scopes: [String] = [Sandbox.home]) -> [FileSearch.Hit] {
         let q = "kMDItemLastUsedDate >= $time.today(-14) && kMDItemContentTypeTree != \"com.apple.application-bundle\""
         guard let mdq = MDQueryCreate(kCFAllocatorDefault, q as CFString, [kMDItemPath, kMDItemLastUsedDate] as CFArray, nil) else { return [] }
-        MDQuerySetSearchScope(mdq, [NSHomeDirectory()] as CFArray, 0)
+        MDQuerySetSearchScope(mdq, scopes as CFArray, 0)
         MDQuerySetMaxCount(mdq, 300)
         guard MDQueryExecute(mdq, CFOptionFlags(kMDQuerySynchronous.rawValue)) else { return [] }
         let fs = FileSearch()
@@ -1059,7 +1064,7 @@ enum RecentFiles {
         for i in 0..<MDQueryGetResultCount(mdq) {
             guard let raw = MDQueryGetResultAtIndex(mdq, i) else { continue }
             let item = Unmanaged<MDItem>.fromOpaque(raw).takeUnretainedValue()
-            guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String, !fs.isExcluded(path, home: NSHomeDirectory()) else { continue }
+            guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String, !fs.isExcluded(path, home: Sandbox.home) else { continue }
             var isDir: ObjCBool = false
             FileManager.default.fileExists(atPath: path, isDirectory: &isDir)
             out.append(FileSearch.Hit(path: path, name: (path as NSString).lastPathComponent, isFolder: isDir.boolValue,

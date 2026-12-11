@@ -68,7 +68,11 @@ enum ActionError: LocalizedError {
         switch self {
         case let .unsupported(what): return what
         case let .failed(why): return why
+        #if APP_STORE
+        case .needsFFmpeg: return "This format isn't supported in the Mac App Store version."
+        #else
         case .needsFFmpeg: return "This needs ffmpeg. Install it with Homebrew: brew install ffmpeg"
+        #endif
         }
     }
 }
