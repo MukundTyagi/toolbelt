@@ -45,6 +45,7 @@ final class FileWheelSettings: ObservableObject {
         static let hiddenActions = "wheel.hiddenActions"
         static let showInspector = "wheel.showInspector"
         static let finderSelection = "wheel.useFinderSelection"
+        static let rightClickElsewhere = "wheel.rightClickElsewhere"
     }
 
     @Published var trigger: WheelTrigger { didSet { defaults.set(trigger.rawValue, forKey: Key.trigger) } }
@@ -63,6 +64,8 @@ final class FileWheelSettings: ObservableObject {
     @Published var showInspector: Bool { didSet { defaults.set(showInspector, forKey: Key.showInspector) } }
     /// If the hovered file is part of Finder's selection, act on the whole selection.
     @Published var useFinderSelection: Bool { didSet { defaults.set(useFinderSelection, forKey: Key.finderSelection) } }
+    /// Over anything that isn't a Finder file, the trigger right-clicks at the pointer instead.
+    @Published var rightClickElsewhere: Bool { didSet { defaults.set(rightClickElsewhere, forKey: Key.rightClickElsewhere) } }
 
     init() {
         defaults.register(defaults: [
@@ -73,6 +76,7 @@ final class FileWheelSettings: ObservableObject {
             Key.removeOriginalsAfterConvert: false,
             Key.showInspector: false,
             Key.finderSelection: true,
+            Key.rightClickElsewhere: true,
         ])
         trigger = WheelTrigger(rawValue: defaults.string(forKey: Key.trigger) ?? "") ?? .holdFn
         holdDelay = defaults.double(forKey: Key.holdDelay)
@@ -82,6 +86,7 @@ final class FileWheelSettings: ObservableObject {
         hiddenActions = Set(defaults.stringArray(forKey: Key.hiddenActions) ?? [])
         showInspector = defaults.bool(forKey: Key.showInspector)
         useFinderSelection = defaults.bool(forKey: Key.finderSelection)
+        rightClickElsewhere = defaults.bool(forKey: Key.rightClickElsewhere)
     }
 }
 

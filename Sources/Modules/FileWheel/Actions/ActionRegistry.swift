@@ -81,15 +81,7 @@ enum ActionRegistry {
     }
 
     private static func more(_ urls: [URL], extra: [WheelAction] = []) -> WheelAction {
-        .group("more", "More", "ellipsis.circle", detail: "Copy path, zip, AirDrop, hash", extra + [
-            .leaf("copy-path", "Copy Path", "link", main: true) { urls in
-                let s = urls.map(\.path).joined(separator: "\n")
-                await MainActor.run { MiscEngine.copy(s) }
-                return .copied(s)
-            },
-            .leaf("zip", "Zip", "archivebox", progress: "Zipping") { urls in
-                .files([try await MiscEngine.zip(urls)], mode: .new)
-            },
+        .group("more", "More", "ellipsis.circle", detail: "Copy to, move to, copy path, compress, AirDrop", extra + finderTools(urls) + [
             .leaf("airdrop", "AirDrop", "airplayaudio", main: true) { urls in
                 await MainActor.run { MiscEngine.airDrop(urls) }
                 return .handled
@@ -102,6 +94,49 @@ enum ActionRegistry {
                 return .copied(s)
             },
         ])
+    }
+
+    /// Finder Tools' actions: copies and moves go through the Transfers window,
+    /// Compress makes the same zip as Finder's.
+    private static func finderTools(_ urls: [URL]) -> [WheelAction] {
+        var list: [WheelAction] = [
+            .leaf("copy-to", "Copy To…", "doc.on.doc", detail: "Copy to a folder you pick, with progress you can pause", main: true) { urls in
+                await MainActor.run { FinderToolsModule.copyOrMove(urls, kind: .copy) }
+                return .handled
+            },
+            .leaf("move-to", "Move To…", "folder", detail: "Move to a folder you pick", main: true) { urls in
+                await MainActor.run { FinderToolsModule.copyOrMove(urls, kind: .move) }
+                return .handled
+            },
+            .leaf("copy-path", "Copy Path", "link", main: true) { urls in
+                let s = urls.map(\.path).joined(separator: "\n")
+                await MainActor.run { MiscEngine.copy(s) }
+                return .copied(s)
+            },
+            .leaf("zip", "Compress", "archivebox", detail: urls.count == 1 ? "Zip it, like Finder's Compress" : "Zip them into Archive.zip",
+                  main: true) { urls in
+                await MainActor.run { FinderToolsModule.compress(urls) }
+                return .handled
+            },
+        ]
+        if urls.count == 1, FileKind.of(urls[0]) == .folder {
+            let folder = urls[0]
+            list.append(.leaf("terminal", "Terminal", "terminal", detail: "Open this folder in your terminal app", main: true) { _ in
+                await MainActor.run { FinderToolsModule.openTerminal(at: folder) }
+                return .handled
+            })
+            list.append(.group("new", "New", "plus.circle", detail: "New file or folder inside", [
+                .leaf("new-file", "New File", "doc.badge.plus", detail: "An empty file inside this folder", main: true) { _ in
+                    await MainActor.run { FinderToolsModule.create(in: folder, directory: false) }
+                    return .handled
+                },
+                .leaf("new-folder", "New Folder", "folder.badge.plus", detail: "A folder inside this folder", main: true) { _ in
+                    await MainActor.run { FinderToolsModule.create(in: folder, directory: true) }
+                    return .handled
+                },
+            ]))
+        }
+        return list
     }
 
     // MARK: - Images

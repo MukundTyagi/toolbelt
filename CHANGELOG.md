@@ -9,10 +9,18 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
 - A sandboxed Mac App Store build (scheme `Toolbelt App Store`, configurations `AppStoreDebug` and `AppStore`), with `Scripts/appstore.sh` to archive and upload it. See [docs/app-store.md](docs/app-store.md).
 - In that build: folder access you grant once (Settings → Permissions → Files), scripts run from Toolbelt's Application Scripts folder, and sync through Toolbelt's own iCloud container.
 - PRIVACY.md.
+- **Finder Tools**, a new module with a Finder Sync extension: a Toolbelt submenu in Finder's right-click menu and a Toolbelt toolbar button with Copy To…, Move To…, Copy Path, Compress, New File, New Folder and Open in Terminal.
+- The File Wheel has the Finder Tools actions too: Copy To…, Move To…, Copy Path and Compress on every file, plus Terminal and New File / New Folder on folders.
+- Holding fn over anything that isn't a file right-clicks at the pointer, in any app. Settings → File Wheel → "Right-click when not over a file" turns it off.
+- A Transfers window for copies, moves and zips: progress, speed, time left, pause, stop. Same-drive copies are APFS clones and moves are renames. Copies can be checked against the original by checksum, and a copy to or from an unplugged drive waits and resumes from the last flushed chunk when the drive is back, even under a new name.
 
 ### Changed
 
 - Home-folder paths now use the real home folder everywhere, so they stay right inside the sandbox.
+
+### Fixed
+
+- File Wheel → Zip on a single file no longer stores it inside a folder named after its parent.
 
 ## [0.1.1] - 2026-12-11
 

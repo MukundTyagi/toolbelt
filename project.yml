@@ -39,6 +39,7 @@ targets:
       - Resources
     dependencies:
       - package: SDWebImageWebPCoder
+      - target: ToolbeltFinder
     info:
       path: Sources/Info.plist
       properties:
@@ -71,6 +72,30 @@ targets:
           CODE_SIGN_ENTITLEMENTS: Sources/Toolbelt-AppStore.entitlements
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_STORE
         AppStore: *appstore
+  # Finder Sync extension: Toolbelt's items in Finder's right-click menu and toolbar.
+  # It only forwards the selection to the app (toolbelt://finder?...).
+  ToolbeltFinder:
+    type: app-extension
+    platform: macOS
+    sources: [Extensions/FinderSync]
+    info:
+      path: Extensions/FinderSync/Info.plist
+      properties:
+        CFBundleDisplayName: Toolbelt
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: © 2026 Mukund Tyagi. MIT License.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync
+          NSExtensionAttributes: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mukund.toolbelt.finder
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Extensions/FinderSync/ToolbeltFinder.entitlements
+        SKIP_INSTALL: YES
   ToolbeltTests:
     type: bundle.unit-test
     platform: macOS

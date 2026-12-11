@@ -32,7 +32,9 @@ enum MiscEngine {
         let ditto = URL(fileURLWithPath: "/usr/bin/ditto")
         if urls.count == 1 {
             let out = OutputNamer.unique(in: dir, name: urls[0].lastPathComponent, ext: "zip")
-            try await ProcessRunner.runChecked(ditto, ["-c", "-k", "--sequesterRsrc", "--keepParent", urls[0].path, out.path])
+            let isDir = (try? urls[0].resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+            // --keepParent on a file would store it under its folder's name, unlike Finder.
+            try await ProcessRunner.runChecked(ditto, ["-c", "-k", "--sequesterRsrc"] + (isDir ? ["--keepParent"] : []) + [urls[0].path, out.path])
             return out
         }
         // Several files: stage hard links in a temp folder so the archive is flat.

@@ -31,6 +31,11 @@ only needs to behave differently at run time.
 - **Left out:** the Hyper key (hidutil), ffmpeg formats (WebM, MKV, MP3,
   size-targeted video), the Spotlight ⌘Space check, and the Buy Me a Coffee
   link (App Review rule 3.1.1). The default launcher hotkey is ⌥Space.
+- **Finder Tools** ships a Finder Sync extension (`com.mukund.toolbelt.finder`,
+  always sandboxed, in both builds). It only forwards menu picks to the app as
+  `toolbelt://finder` URLs. Automatic signing registers its App ID and profile
+  on the first archive. The folder picked in Copy To… / Move To… is allowed by
+  the open panel itself; the source folder needs a grant like the File Wheel's.
 - **Apple Events** go only to the apps listed under
   `temporary-exception.apple-events`: Finder, System Events, loginwindow and
   five browsers. Add an app there before scripting it.
@@ -108,6 +113,10 @@ Paste this into App Review Information → Notes:
 > for Restart, Shut Down and Log Out (each confirmed by the user first); Safari,
 > Chrome, Arc, Brave and Edge, to read the front tab's URL for a snippet
 > placeholder and to show a "blocked" page during a focus session the user starts.
+>
+> **Finder extension:** adds a Toolbelt submenu to Finder's right-click menu and
+> an optional toolbar button (Copy To, Move To, Copy Path, Compress, New File,
+> New Folder, Open in Terminal). The user turns it on in Settings → Finder Tools.
 >
 > **Files:** the user grants folders through an open panel; nothing is read
 > outside them. Scripts run only from the app's Application Scripts folder.

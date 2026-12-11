@@ -128,6 +128,12 @@ final class FileWheelModule: ToolModule {
             if trigger == .hold, !self.monitor.isHolding { return }
             guard let target else {
                 self.lastHitResult = "no Finder file under pointer"
+                if self.settings.rightClickElsewhere {
+                    // Not over a file: act as a right-click, so fn opens any app's context menu.
+                    Self.rightClick(at: mouse)
+                    Log.wheel.notice("no file under pointer: right-clicked")
+                    return
+                }
                 if trigger == .click {
                     HUD.shared.failure("No file under the pointer", detail: "Point at a file in Finder or on the Desktop.")
                 }
@@ -155,6 +161,21 @@ final class FileWheelModule: ToolModule {
         let actions = ActionRegistry.actions(for: urls, hidden: settings.hiddenActions)
         Log.wheel.info("open wheel for \(urls.count) file(s), \(actions.count) slices")
         wheel.open(urls: urls, actions: actions, at: point ?? NSEvent.mouseLocation, mode: trigger == .hold ? .hold : .click)
+    }
+
+    /// Posts a right-click (down and up) at a point in AppKit screen coordinates.
+    /// The pointer hasn't moved since the key went down, so this is where the user is pointing.
+    static func rightClick(at point: CGPoint) {
+        // CoreGraphics measures from the top of the main screen, AppKit from the bottom.
+        let height = NSScreen.screens.first?.frame.height ?? 0
+        let location = CGPoint(x: point.x, y: height - point.y)
+        let source = CGEventSource(stateID: .combinedSessionState)
+        for type in [CGEventType.rightMouseDown, .rightMouseUp] {
+            guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: location, mouseButton: .right) else { continue }
+            // fn is still physically down; don't let it ride along as a modifier.
+            event.flags = []
+            event.post(tap: .cghidEventTap)
+        }
     }
 
     /// Debug: freeze the open wheel on a slice so it can be snapshotted.
@@ -340,6 +361,13 @@ struct FileWheelSettingsView: View {
                 }
                 Toggle("Dim the screen behind the wheel", isOn: $settings.dimScreen)
                 Toggle("Act on the whole Finder selection when the hovered file is selected", isOn: $settings.useFinderSelection)
+                Toggle(isOn: $settings.rightClickElsewhere) {
+                    VStack(alignment: .leading) {
+                        Text("Right-click when not over a file")
+                        Text("Hold the trigger anywhere else, in any app, to open that spot's right-click menu.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
             }
 
             Section {

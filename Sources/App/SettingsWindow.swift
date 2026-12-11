@@ -3,7 +3,7 @@ import ServiceManagement
 import SwiftUI
 
 enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
-    case general, menubar, filewheel, launcher, permissions
+    case general, menubar, filewheel, launcher, findertools, permissions
     var id: String { rawValue }
 }
 

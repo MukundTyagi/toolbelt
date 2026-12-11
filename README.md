@@ -32,12 +32,13 @@ Most Macs end up running a launcher, a menu-bar manager and a handful of convert
 | The paid tier of a launcher | AI, sync, themes, translation | AI on your own API key or a local model, sync through your own iCloud Drive, nine themes, on-device translation and dictation. No subscription. |
 | **Bartender** | Hiding menu-bar icons | The [**Menu Bar**](#menu-bar) module: a hidden section, an always-hidden section, show on hover, hide again automatically. |
 | Converter and compressor apps | Changing a file's format or size | The [**File Wheel**](#file-wheel): hold fn over a file in Finder. |
+| Finder add-ons | New File, Copy To, Move To, Copy Path, Open in Terminal, copies you can pause | [**Finder Tools**](#finder-tools): a Toolbelt submenu in Finder's right-click menu and toolbar. |
 
 Coming from Raycast? Your script commands run unchanged, because Toolbelt reads the same metadata format.
 
 ### What's new here
 
-- **The File Wheel.** Hover a file in Finder, hold **fn**, and a radial menu opens around the pointer: convert, shrink to a size, resize, strip metadata, remove a background, split a PDF, unzip. Edits change the file itself and every one has Undo.
+- **The File Wheel.** Hover a file in Finder, hold **fn**, and a radial menu opens around the pointer: convert, shrink to a size, resize, strip metadata, remove a background, split a PDF, unzip, copy or move with progress. Edits change the file itself and every one has Undo. Hold fn anywhere else and it right-clicks.
 - **Script widgets.** Any script that prints a few lines of JSON becomes a live card above your search results.
 - **One app.** One settings window, one set of permissions, and each module can be switched off.
 - **Open source.** MIT licensed, so you can read what an app with Accessibility access is doing, and change it.
@@ -122,6 +123,15 @@ Hold **fn** over a file in Finder or on the Desktop. Point at a slice and let go
 
 Details and the reliability notes are in **[docs/file-wheel.md](docs/file-wheel.md)**.
 
+## Finder Tools
+
+Right-click in Finder and choose **Toolbelt**, or add the Toolbelt button to Finder's toolbar:
+
+- **Copy To… / Move To…** with a Transfers window: speed, time left, pause and stop. Copies can be checked against the original, and a copy to a drive that gets unplugged waits and carries on when it's plugged back in.
+- **Copy Path**, **Compress** (the same zip as Finder's), **New File**, **New Folder** and **Open in Terminal** (Terminal, iTerm, Ghostty, Warp and others).
+
+Turn the extension on once in Settings → Finder Tools. Details are in **[docs/finder-tools.md](docs/finder-tools.md)**.
+
 ## Menu Bar
 
 - **⌘-drag** an icon to the left of the divider to hide it.
@@ -193,6 +203,7 @@ Your Anthropic API key is stored in the macOS Keychain.
 
 - [Launcher](docs/launcher.md): every feature and shortcut
 - [File Wheel](docs/file-wheel.md): actions by file type, and how it stays reliable
+- [Finder Tools](docs/finder-tools.md): the Finder menu, transfers, checking copies, unplugged drives
 - [Script commands and script widgets](docs/scripts.md): extend the launcher with your own scripts
 - [Development](docs/development.md): building, signing, tests, code layout, debug URLs
 - [Changelog](CHANGELOG.md)

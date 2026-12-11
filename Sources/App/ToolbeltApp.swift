@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBar: MenuBarModule!
     private var fileWheel: FileWheelModule!
     private var launcher: LauncherModule!
+    private var finderTools: FinderToolsModule!
     private var settings: SettingsWindowController!
     /// Shown only when the menu bar module is off, so Toolbelt is still reachable.
     private var fallbackItem: NSStatusItem?
@@ -62,7 +63,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             },
             undoLastFileChange: { ActionRunner.undoLast() }
         ))
-        host = ModuleHost(modules: [menuBar, fileWheel, launcher])
+        finderTools = FinderToolsModule(openSettings: { [weak self] in self?.settings.show(pane: .findertools) })
+        host = ModuleHost(modules: [menuBar, fileWheel, launcher, finderTools])
         settings = SettingsWindowController(host: host, onShow: { [weak self] in
             self?.menuBar.revealAllForArranging()
         })
@@ -100,6 +102,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 } else {
                     fileWheel?.openWheel(for: paths.map { URL(fileURLWithPath: $0) }, trigger: .click)
                 }
+            case "finder":
+                // toolbelt://finder?action=copy-to&path=…&dir=… — sent by the Finder extension.
+                finderTools?.handle(url)
             case "settings":
                 let pane = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "pane" }?.value
                 settings?.show(pane: pane.flatMap(SettingsPane.init(rawValue:)))
@@ -234,6 +239,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let fileWheel, host.isEnabled(fileWheel) {
             items.append(contentsOf: fileWheel.menuItems())
             items.append(.separator())
+        }
+        if let finderTools {
+            let extra = finderTools.menuItems()
+            if !extra.isEmpty {
+                items.append(contentsOf: extra)
+                items.append(.separator())
+            }
         }
         let settingsItem = NSMenuItem(title: "Toolbelt Settings…", action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self

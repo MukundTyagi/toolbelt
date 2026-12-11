@@ -44,7 +44,7 @@ The download is not notarized, so people have to approve it once in System Setti
 
 ## Adding a module
 
-Each tool is a `ToolModule` (`Sources/App/ToolModule.swift`) registered with the `ModuleHost`: it gets a start/stop lifecycle, a settings pane and menu items. Menu Bar, File Wheel and Launcher are the three that exist. Inside the launcher, new features are usually a `LauncherPage` plus a command in `Providers/CommandsProvider.swift`, and new cards subclass `LauncherWidget`.
+Each tool is a `ToolModule` (`Sources/App/ToolModule.swift`) registered with the `ModuleHost`: it gets a start/stop lifecycle, a settings pane and menu items. Menu Bar, File Wheel, Launcher and Finder Tools are the four that exist. Inside the launcher, new features are usually a `LauncherPage` plus a command in `Providers/CommandsProvider.swift`, and new cards subclass `LauncherWidget`.
 
 ## Layout
 
@@ -58,6 +58,9 @@ Sources/Modules/FileWheel/
   Wheel/                      radial panel, geometry, SwiftUI view
   Actions/                    wheel contents per file kind, runner, output naming
   Engines/                    Image, PDF, Media, Doc, Vision, Misc, WebP, Shrink
+Sources/Modules/FinderTools/  module, settings, Transfers window
+  Transfer/                   copy/move engine (resume, checksums), Compress, job queue
+Extensions/FinderSync/        Finder Sync extension (forwards menu picks as toolbelt://finder URLs)
   Engines/Shrink/             size-targeted compressors (adapted from Compressaton)
   UI/                         metadata editor
 Sources/Modules/Launcher/

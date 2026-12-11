@@ -189,13 +189,16 @@ enum StagingRegistry {
         }
     }
 
-    /// Deletes leftovers. Only folders with Toolbelt's own staging name are touched.
+    /// Deletes leftovers (unzip staging folders, half-copied transfer files).
+    /// Only items with Toolbelt's own staging names are touched.
     static func sweep() {
         lock.lock(); defer { lock.unlock() }
         let lines = ((try? String(contentsOf: file, encoding: .utf8)) ?? "").split(separator: "\n")
         for line in lines {
             let dir = URL(fileURLWithPath: String(line))
-            if dir.lastPathComponent.hasPrefix(".toolbelt-unzip-"), FileManager.default.fileExists(atPath: dir.path) {
+            let name = dir.lastPathComponent
+            if name.hasPrefix(".toolbelt-unzip-") || name.hasPrefix(".toolbelt-partial-"),
+               FileManager.default.fileExists(atPath: dir.path) {
                 try? FileManager.default.removeItem(at: dir)
             }
         }
