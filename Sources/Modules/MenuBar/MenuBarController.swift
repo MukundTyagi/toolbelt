@@ -28,7 +28,6 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let toggleItem: NSStatusItem
     private let dividerItem: NSStatusItem
     private let alwaysHiddenItem: NSStatusItem
-    private var hotKey: HotKey?
     private var autoCollapseTimer: Timer?
     private var hoverTrackingArea: NSTrackingArea?
     private var cancellables = Set<AnyCancellable>()
@@ -86,7 +85,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     func teardown() {
         cancelAutoCollapse()
         cancellables.removeAll()
-        hotKey = nil
+        Shortcuts.shared.unbind("menubar.toggle")
         // Leave the divider at its normal width so macOS remembers sane positions.
         dividerItem.length = Self.dividerLength
         for item in [alwaysHiddenItem, dividerItem, toggleItem] {
@@ -131,10 +130,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             .sink { [weak self] _ in self?.apply() }
             .store(in: &cancellables)
 
-        prefs.$hotKeyEnabled
-            .receive(on: RunLoop.main)
-            .sink { [weak self] enabled in self?.updateHotKey(enabled: enabled) }
-            .store(in: &cancellables)
+        Shortcuts.shared.bind("menubar.toggle") { [weak self] in self?.toggle() }
 
         prefs.$showOnHover
             .receive(on: RunLoop.main)
@@ -308,15 +304,6 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc nonisolated func mouseExited(with event: NSEvent) {}
 
-    // MARK: - Hot key
-
-    private func updateHotKey(enabled: Bool) {
-        hotKey = nil
-        guard enabled else { return }
-        hotKey = HotKey(keyCode: HotKey.KeyCode.b, modifiers: [.command, .option]) { [weak self] in
-            self?.toggle()
-        }
-    }
 }
 
 enum MenuBarIcons {

@@ -162,6 +162,37 @@ enum CommandsProvider {
         }
         cmd("quit-toolbelt", "Quit Toolbelt", "power", .gray) { _ in NSApp.terminate(nil) }
 
+        // Keep Awake (only while that module runs)
+        if AwakeEngine.shared.isRunning {
+            let engine = AwakeEngine.shared
+            let awakeWords = ["amphetamine", "caffeinate", "caffeine", "prevent sleep", "insomnia", "awake", "coffee"]
+            if engine.isActive {
+                cmd("awake-end", "End Keep Awake Session", "cup.and.saucer", .brown, subtitle: engine.session?.summary() ?? "",
+                    keywords: awakeWords + ["allow sleep", "stop"], actionTitle: "End Session") { c in
+                    engine.endByUser(); c.hide(); HUD.shared.success("Mac can sleep again")
+                }
+            } else {
+                cmd("awake-start", "Keep Awake", "cup.and.saucer.fill", .brown,
+                    subtitle: engine.settings.defaultMinutes > 0 ? "For \(AwakeFormat.title(for: TimeInterval(engine.settings.defaultMinutes * 60)))" : "Until you end it",
+                    keywords: awakeWords, actionTitle: "Start Session") { c in
+                    engine.start(engine.settings.defaultKind); c.hide()
+                    if engine.isActive { HUD.shared.success("Keeping your Mac awake", detail: engine.session?.summary() ?? "") }
+                }
+            }
+            cmd("awake-for", "Keep Awake For…", "timer", .brown, subtitle: "2h, 45 min, until 6pm",
+                keywords: awakeWords + ["duration", "until", "timer"], actionTitle: "Choose Length") { c in
+                c.push(LauncherPage(title: "Keep Awake", placeholder: "How long? e.g. 2h, 90 min, until 6pm", icon: .symbol("cup.and.saucer.fill", .brown),
+                                    kind: .input(hint: "Type a length like 45 min, 2h or 1h30m, a time like until 6pm, or “forever”.") { text in
+                    guard let kind = AwakeParser.parse(text) else { return "Couldn't read “\(text)”: try 2h or until 6pm" }
+                    engine.start(kind)
+                    return engine.session.map { "Keeping your Mac awake · \($0.summary())" } ?? "Not started"
+                }))
+            }
+            cmd("awake-settings", "Keep Awake Settings", "gearshape", .gray, keywords: awakeWords + ["triggers", "drive alive"]) { c in
+                c.hooks.openSettings("awake")
+            }
+        }
+
         // System
         cmd("lock-screen", "Lock Screen", "lock.fill", .gray, keywords: ["lock"]) { _ in SystemControl.lockScreen() }
         cmd("sleep", "Sleep", "moon.zzz.fill", .indigo) { _ in SystemControl.run("/usr/bin/pmset", ["sleepnow"]) }

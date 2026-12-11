@@ -82,7 +82,7 @@ struct MenuBarSettingsView: View {
             }
 
             Section("Shortcut") {
-                Toggle("Global shortcut ⌥⌘B to show or hide icons", isOn: $prefs.hotKeyEnabled)
+                LabeledContent("Show or hide icons") { ShortcutField(id: "menubar.toggle") }
             }
 
             Section {

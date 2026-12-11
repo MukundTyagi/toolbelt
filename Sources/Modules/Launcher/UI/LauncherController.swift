@@ -285,12 +285,18 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
         aliases = store.aliases()
         usage = store.allUsage()
         favoriteIDs = store.favorites()
-        commandItems = CommandsProvider.items(controller: self) + WindowCommandsProvider.items()
+        commandItems = builtInCommands()
         appItems = apps.items()
         quicklinks = store.quicklinks()
         ScriptCommands.shared.rescanIfStale(settings)
-        extraItems = QuicklinksProvider.items(quicklinks, controller: self) + ScriptCommands.shared.items(controller: self)
-            + AICommandsProvider.items(controller: self)
+        extraItems = (QuicklinksProvider.items(quicklinks, controller: self) + ScriptCommands.shared.items(controller: self)
+            + AICommandsProvider.items(controller: self)).filter { FeatureFlags.shared.allows(itemID: $0.id) }
+    }
+
+    /// Built-in and window commands, minus the features that are switched off.
+    private func builtInCommands() -> [SearchItem] {
+        (CommandsProvider.items(controller: self) + WindowCommandsProvider.items())
+            .filter { FeatureFlags.shared.allows(itemID: $0.id) }
     }
 
     func lookup(_ id: String) -> SearchItem? {
@@ -299,7 +305,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
             return appItems.first { $0.id == id }
         }
         if id.hasPrefix("cmd:") {
-            if commandItems.isEmpty { commandItems = CommandsProvider.items(controller: self) + WindowCommandsProvider.items() }
+            if commandItems.isEmpty { commandItems = builtInCommands() }
             return commandItems.first { $0.id == id }
         }
         if id.hasPrefix("ql:") || id.hasPrefix("script:") {
@@ -338,7 +344,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
         let q = query.trimmingCharacters(in: .whitespaces)
         files.respectIgnoreFiles = settings.respectIgnoreFiles
         if appItems.isEmpty { appItems = apps.items() }
-        if commandItems.isEmpty { commandItems = CommandsProvider.items(controller: self) + WindowCommandsProvider.items() }
+        if commandItems.isEmpty { commandItems = builtInCommands() }
 
         guard !q.isEmpty else {
             sections = emptyStateSections()
@@ -348,10 +354,10 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
         }
 
         var out: [SearchSection] = []
-        if let answer = Calculator.evaluate(q) {
+        if FeatureFlags.shared.isOn(.calculator), let answer = Calculator.evaluate(q) {
             out.append(SearchSection(title: "Calculator", items: [calculatorItem(q, answer)]))
         }
-        let inline = QuicklinksProvider.inlineMatches(q, links: quicklinks, aliases: aliases)
+        let inline = FeatureFlags.shared.isOn(.quicklinks) ? QuicklinksProvider.inlineMatches(q, links: quicklinks, aliases: aliases) : []
         let ranked = inline + Ranker.rank(appItems + commandItems + extraItems, query: q, context: Ranker.Context(aliases: aliases, usage: usage))
         if !ranked.isEmpty { out.append(SearchSection(title: "Results", items: Array(ranked.prefix(14)))) }
         out.append(fallbackSection(q, skip: Set(inline.map(\.id))))
@@ -460,6 +466,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
             web("maps", "Search Maps", .app("com.apple.Maps", else: .symbol("map", .green)), "maps://?q=\(encoded)"),
             web("youtube", "Search YouTube", .site("www.youtube.com", else: .symbol("play.rectangle.fill", .red)), "https://www.youtube.com/results?search_query=\(encoded)"),
         ] + quicklinks.filter { $0.arguments.count == 1 && !skip.contains("ql:\($0.id)") }.map { QuicklinksProvider.item(for: $0, argumentText: q) })
+            .filtered { FeatureFlags.shared.allows(itemID: $0.id) }
     }
 
     private func inputHintSection(_ hint: String) -> SearchSection {
@@ -485,6 +492,14 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
     // MARK: - Running actions
 
     /// The selected item's actions plus favorites / alias / hotkey extras.
+    /// The ⌘K panel for the selected row; right-clicking a row opens it too.
+    func openActionPanel() {
+        guard !panelActions.isEmpty else { return }
+        actionFilter = ""
+        actionSelection = 0
+        actionPanelOpen = true
+    }
+
     func actions(for item: SearchItem) -> [LauncherAction] {
         var list = item.actions
         guard item.isPinnable else { return list }
@@ -836,7 +851,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
         }
 
         // Tab sends the root query to Quick AI.
-        if code == 48 && mods.isEmpty && currentPage == nil && settings.aiTabToAsk,
+        if code == 48 && mods.isEmpty && currentPage == nil && settings.aiTabToAsk && FeatureFlags.shared.isOn(.ai),
            !query.trimmingCharacters(in: .whitespaces).isEmpty {
             askAI(query)
             return true
@@ -844,11 +859,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
 
         // ⌘K opens actions for the selected row or card.
         if code == 40 && mods == .command {
-            if !panelActions.isEmpty {
-                actionFilter = ""
-                actionSelection = 0
-                actionPanelOpen = true
-            }
+            openActionPanel()
             return true
         }
 
@@ -996,7 +1007,7 @@ final class LauncherController: NSObject, ObservableObject, NSWindowDelegate {
             "lastFileSearchMs": lastFileSearchMs,
             "appCount": apps.apps.count,
             "currencyDate": CurrencyService.shared.rates?.date ?? "",
-            "hotkey": settings.hotkeyDisplay,
+            "hotkey": Shortcuts.shared.display("launcher.open"),
             "hotkeyMessage": hotkeyMessage ?? "",
             "clipboardCount": store.clipCount(),
             "clipboardRunning": ClipboardHistory.shared.isRunning,
@@ -1071,5 +1082,14 @@ enum RecentFiles {
                                       lastUsed: MDItemCopyAttribute(item, kMDItemLastUsedDate) as? Date))
         }
         return Array(out.sorted { ($0.lastUsed ?? .distantPast) > ($1.lastUsed ?? .distantPast) }.prefix(limit))
+    }
+}
+
+
+extension SearchSection {
+    func filtered(_ keep: (SearchItem) -> Bool) -> SearchSection {
+        var copy = self
+        copy.items = items.filter(keep)
+        return copy
     }
 }

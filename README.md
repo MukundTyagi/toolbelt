@@ -5,7 +5,7 @@
 <h1 align="center">Toolbelt</h1>
 
 <p align="center">
-  One free, open-source app that replaces <b>Raycast</b> or <b>Alfred</b>, and <b>Bartender</b>,<br>
+  One free, open-source app that replaces <b>Raycast</b> or <b>Alfred</b>, <b>Bartender</b> and <b>Amphetamine</b>,<br>
   and adds a hold-fn file menu that none of them has.
 </p>
 
@@ -22,7 +22,7 @@
   <img src="docs/images/launcher-widgets.png" width="760" alt="The Toolbelt launcher with its row of live widgets: weather, next event and system stats">
 </p>
 
-Most Macs end up running a launcher, a menu-bar manager and a handful of converter apps, each with its own settings, its own permissions and often its own subscription. Toolbelt does those jobs in one native app. It is written in Swift, has no account and no telemetry, and almost everything runs on your Mac.
+Most Macs end up running a launcher, a menu-bar manager, a keep-awake app and a handful of converter apps, each with its own settings, its own permissions and often its own subscription. Toolbelt does those jobs in one native app. It is written in Swift, has no account and no telemetry, and almost everything runs on your Mac.
 
 ## What it replaces
 
@@ -33,6 +33,7 @@ Most Macs end up running a launcher, a menu-bar manager and a handful of convert
 | **Bartender** | Hiding menu-bar icons | The [**Menu Bar**](#menu-bar) module: a hidden section, an always-hidden section, show on hover, hide again automatically. |
 | Converter and compressor apps | Changing a file's format or size | The [**File Wheel**](#file-wheel): hold fn over a file in Finder. |
 | Finder add-ons | New File, Copy To, Move To, Copy Path, Open in Terminal, copies you can pause | [**Finder Tools**](#finder-tools): a Toolbelt submenu in Finder's right-click menu and toolbar. |
+| **Amphetamine** or **Caffeine** | Keeping the Mac awake | [**Keep Awake**](#keep-awake): sessions for a while, until a time, while an app runs or a file downloads, triggers, Drive Alive. |
 
 Coming from Raycast? Your script commands run unchanged, because Toolbelt reads the same metadata format.
 
@@ -132,12 +133,28 @@ Right-click in Finder and choose **Toolbelt**, or add the Toolbelt button to Fin
 
 Turn the extension on once in Settings → Finder Tools. Details are in **[docs/finder-tools.md](docs/finder-tools.md)**.
 
+## Keep Awake
+
+A cup in the menu bar keeps your Mac from sleeping, like Amphetamine:
+
+- **Sessions:** indefinitely, for a length of time, until a time, while an app is running, or while a file downloads. Optionally let the display sleep while the Mac stays awake.
+- **Triggers:** stay awake by themselves while all of a trigger's conditions hold: an app running or in front, power adapter or battery, battery level, an external display, a Wi-Fi network, a drive connected, a schedule, or a busy CPU.
+- **Safeguards:** end sessions when the battery runs low, and get told when a session ends.
+- **Drive Alive** keeps chosen external drives from spinning down, and **Keep Me Active** nudges the pointer so chat apps don't mark you away.
+- From the launcher, type `keep awake` or `Keep Awake For…` then `2h` or `until 6pm`. Scripts can use `open "toolbelt://awake?for=2h"`, `?end` or `?toggle`.
+
+A MacBook with its lid closed still sleeps unless it's on power with an external display; that's up to macOS.
+
 ## Menu Bar
 
 - **⌘-drag** an icon to the left of the divider to hide it.
-- Click the chevron (or press **⌥⌘B**) to show and hide the hidden icons.
+- Click the chevron (or press **⌥⌘B**, changeable in Settings → Shortcuts) to show and hide the hidden icons.
 - **⌥-click** the chevron to reveal a second, always-hidden section.
 - Optional: show the icons when you hover over the chevron, and hide them again automatically.
+
+## Settings
+
+One window for everything: a searchable sidebar with **General** (login item, modules, export, import and reset), **Shortcuts** (every global shortcut, recordable, with conflict warnings), **Features** (switch off any part you don't use), a page per module, **Permissions** and **About**.
 
 ## Install
 
@@ -181,7 +198,7 @@ The script builds a Release copy, puts it in `~/Applications/Toolbelt.app` and o
    | Microphone, Speech Recognition | Dictation (optional) |
    | Automation | Controlling Finder, Music and your browser for attachments, now playing and focus (optional) |
 
-2. **⌘Space.** macOS gives ⌘Space to Spotlight. Turn that off in System Settings → Keyboard → Keyboard Shortcuts → Spotlight, or pick another hotkey in Settings → Launcher.
+2. **⌘Space.** macOS gives ⌘Space to Spotlight. Turn that off in System Settings → Keyboard → Keyboard Shortcuts → Spotlight, or pick another shortcut in Settings → Shortcuts.
 
 3. **Updating.** macOS ties permissions to an app's signature, and the download is ad-hoc signed, so macOS asks for them again after each update. If you build from source, [use your own certificate](docs/development.md#code-signing-and-permissions) to make them stick.
 
@@ -214,7 +231,7 @@ Toolbelt is at **0.1.1**. It is young and was built for one person's Mac first, 
 
 ## Support
 
-Toolbelt is free and open source. If it saves you time, you can [buy me a coffee](https://razorpay.me/@Pulse-grid). The same link is in the app under Settings → General.
+Toolbelt is free and open source. If it saves you time, you can [buy me a coffee](https://razorpay.me/@Pulse-grid). The same link is in the app under Settings → About.
 
 ## Contributing
 

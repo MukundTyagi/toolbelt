@@ -46,9 +46,9 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Mukund Tyagi. MIT License.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>The launcher's Weather widget shows the weather where you are.</string>
+	<string>The launcher's Weather widget shows the weather where you are, and Keep Awake triggers can check which Wi-Fi network you're on.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>The launcher's Weather widget shows the weather where you are.</string>
+	<string>The launcher's Weather widget shows the weather where you are, and Keep Awake triggers can check which Wi-Fi network you're on.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dictation listens while you hold the talk key and turns your speech into text.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

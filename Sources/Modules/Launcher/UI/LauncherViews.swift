@@ -209,6 +209,11 @@ struct ResultsList: View {
                                 controller.selection = flat
                                 controller.runPrimary()
                             }
+                            .overlay(RightClickCatcher {
+                                controller.focus = .list
+                                controller.selection = flat
+                                controller.openActionPanel()
+                            })
                         }
                     }
                     Spacer(minLength: LauncherController.footerHeight + 4)
@@ -524,4 +529,41 @@ struct ConfirmView: View {
             .shadow(color: .black.opacity(0.2), radius: 20, y: 8)
         }
     }
+}
+
+
+/// Catches right-clicks (and ⌃-clicks) only; every other click passes through.
+struct RightClickCatcher: NSViewRepresentable {
+    let action: () -> Void
+
+    final class CatcherView: NSView {
+        var action: (() -> Void)?
+
+        private static func isSecondary(_ event: NSEvent?) -> Bool {
+            guard let event else { return false }
+            switch event.type {
+            case .rightMouseDown, .rightMouseUp: return true
+            case .leftMouseDown, .leftMouseUp: return event.modifierFlags.contains(.control)
+            default: return false
+            }
+        }
+
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            Self.isSecondary(NSApp.currentEvent) ? super.hitTest(point) : nil
+        }
+
+        override func rightMouseDown(with event: NSEvent) { action?() }
+        override func mouseDown(with event: NSEvent) {
+            if event.modifierFlags.contains(.control) { action?() } else { super.mouseDown(with: event) }
+        }
+        override func menu(for event: NSEvent) -> NSMenu? { nil }
+    }
+
+    func makeNSView(context: Context) -> CatcherView {
+        let view = CatcherView()
+        view.action = action
+        return view
+    }
+
+    func updateNSView(_ view: CatcherView, context: Context) { view.action = action }
 }

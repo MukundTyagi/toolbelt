@@ -26,7 +26,7 @@ Hover a file in Finder or on the Desktop and **hold fn**. A radial menu opens ar
 - Unzipping works like Archive Utility: one top-level item lands as-is, several go in a folder named after the archive, nothing is overwritten.
 - Copy To… and Move To… use [Finder Tools](finder-tools.md)' Transfers window (pause, checked copies, unplugged drives), and Compress makes the same zip as Finder's.
 - **Not over a file?** Holding fn anywhere else (an empty part of a Finder window, the desktop, any app) right-clicks at the pointer, so you get that spot's context menu. Turn it off in Settings → File Wheel → "Right-click when not over a file".
-- Other triggers: tap fn, hold right ⌥, or ⌃⌥W. In the wheel, Esc cancels, 1–8 picks a slice, and Return runs the highlighted one.
+- Other triggers: tap fn, hold right ⌥, or ⌃⌥W (change it in Settings → Shortcuts, where you can also give "File Wheel for Finder Selection" and "Undo Last File Change" their own shortcuts). In the wheel, Esc cancels, 1–8 picks a slice, and Return runs the highlighted one.
 - Needs **Accessibility** (to find the file under the pointer) and **Input Monitoring** (to see the fn key). The Settings → Permissions pane checks both.
 
 ## How it stays reliable

@@ -14,7 +14,7 @@ enum WheelTrigger: String, CaseIterable, Identifiable {
         case .holdFn: return "Hold fn"
         case .tapFn: return "Tap fn"
         case .holdRightOption: return "Hold right ⌥"
-        case .shortcut: return "Shortcut ⌃⌥W"
+        case .shortcut: return "Keyboard shortcut only"
         }
     }
 
@@ -23,7 +23,7 @@ enum WheelTrigger: String, CaseIterable, Identifiable {
         case .holdFn: return "Hold fn over a file, point at a slice, let go to pick it. A quick tap still does its normal job."
         case .tapFn: return "Tap fn over a file to open the wheel, then click a slice. Set “Press 🌐 key to” to Do Nothing first."
         case .holdRightOption: return "Hold the right Option key over a file, point, and let go to pick."
-        case .shortcut: return "Press ⌃⌥W over a file to open the wheel, then click a slice."
+        case .shortcut: return "No key is watched. Open the wheel with its shortcut (Settings → Shortcuts), then click a slice."
         }
     }
 

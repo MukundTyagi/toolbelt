@@ -16,7 +16,6 @@ final class FileWheelModule: ToolModule {
     let settings = FileWheelSettings.shared
     private let monitor = ModifierKeyMonitor()
     private lazy var wheel = WheelController(settings: settings)
-    private var hotKey: HotKey?
     private var bag = Set<AnyCancellable>()
     private var inspector: HoverInspector?
     private(set) var isRunning = false
@@ -44,6 +43,22 @@ final class FileWheelModule: ToolModule {
             .receive(on: RunLoop.main)
             .sink { [weak self] on in self?.setInspector(on) }
             .store(in: &bag)
+        Shortcuts.shared.bind("filewheel.open") { [weak self] in
+            guard let self else { return }
+            if self.wheel.isOpen { self.wheel.close() } else { self.openWheelAtCursor(trigger: .click) }
+        }
+        Shortcuts.shared.bind("filewheel.selection") { [weak self] in
+            DispatchQueue.global(qos: .userInitiated).async {
+                let urls = FinderHitTester.finderSelection()
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        if urls.isEmpty { HUD.shared.failure("Nothing selected in Finder") }
+                        else { self?.openWheel(for: urls, trigger: .click) }
+                    }
+                }
+            }
+        }
+        Shortcuts.shared.bind("filewheel.undo") { ActionRunner.undoLast() }
         // Build the wheel's window now so the first open is as quick as later ones.
         DispatchQueue.main.async { [weak self] in self?.wheel.prewarm() }
     }
@@ -52,14 +67,13 @@ final class FileWheelModule: ToolModule {
         isRunning = false
         bag.removeAll()
         monitor.stop()
-        hotKey = nil
+        for id in ["filewheel.open", "filewheel.selection", "filewheel.undo"] { Shortcuts.shared.unbind(id) }
         wheel.close(animated: false)
         setInspector(false)
     }
 
     private func configure(trigger: WheelTrigger, holdDelay: Double) {
         monitor.stop()
-        hotKey = nil
         monitor.holdDelay = holdDelay
         switch trigger {
         case .holdFn, .tapFn:
@@ -67,11 +81,7 @@ final class FileWheelModule: ToolModule {
         case .holdRightOption:
             monitor.key = .rightOption
         case .shortcut:
-            hotKey = HotKey(keyCode: HotKey.KeyCode.w, modifiers: [.control, .option]) { [weak self] in
-                guard let self else { return }
-                if self.wheel.isOpen { self.wheel.close() } else { self.openWheelAtCursor(trigger: .click) }
-            }
-            return
+            return   // only the keyboard shortcuts open it
         }
         // Hold triggers only fire on hold; tap triggers only on tap.
         let hold = trigger.isHold
@@ -343,6 +353,7 @@ struct FileWheelSettingsView: View {
                     ForEach(WheelTrigger.allCases) { Text($0.title).tag($0) }
                 }
                 Text(settings.trigger.explanation).font(.caption).foregroundStyle(.secondary)
+                LabeledContent("Keyboard shortcut") { ShortcutField(id: "filewheel.open") }
                 if settings.trigger == .holdFn || settings.trigger == .tapFn, let globe = GlobeKey.currentAction {
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "globe").foregroundStyle(.orange)

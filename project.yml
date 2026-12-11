@@ -52,8 +52,8 @@ targets:
         NSAppleEventsUsageDescription: Toolbelt asks Finder which files are selected so the file wheel can act on all of them.
         NSCalendarsFullAccessUsageDescription: The launcher's Schedule and Next Event widgets show your upcoming events and meeting links.
         NSCalendarsUsageDescription: The launcher's Schedule and Next Event widgets show your upcoming events and meeting links.
-        NSLocationUsageDescription: The launcher's Weather widget shows the weather where you are.
-        NSLocationWhenInUseUsageDescription: The launcher's Weather widget shows the weather where you are.
+        NSLocationUsageDescription: The launcher's Weather widget shows the weather where you are, and Keep Awake triggers can check which Wi-Fi network you're on.
+        NSLocationWhenInUseUsageDescription: The launcher's Weather widget shows the weather where you are, and Keep Awake triggers can check which Wi-Fi network you're on.
         NSMicrophoneUsageDescription: Dictation listens while you hold the talk key and turns your speech into text.
         NSSpeechRecognitionUsageDescription: Dictation turns your speech into text, on this Mac when your language supports it.
         ITSAppUsesNonExemptEncryption: false

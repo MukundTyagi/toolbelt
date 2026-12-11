@@ -96,6 +96,12 @@ final class AppsProvider: @unchecked Sendable {
             LauncherAction("Show in Finder", symbol: "folder", shortcut: .cmdReturn) { _ in
                 NSWorkspace.shared.activateFileViewerSelecting([url])
             },
+            LauncherAction("Show Info in Finder", symbol: "info.circle", shortcut: .cmd("i")) { _ in
+                FinderInfo.show(url)
+            },
+            LauncherAction("Show Package Contents", symbol: "shippingbox", shortcut: .cmdOpt("i")) { _ in
+                NSWorkspace.shared.open(url.appendingPathComponent("Contents", isDirectory: true))
+            },
             LauncherAction("Copy Path", symbol: "doc.on.doc", shortcut: .cmdShift("c")) { c in
                 c.copyToClipboard(app.path, label: "Path")
             },
@@ -115,5 +121,19 @@ final class AppsProvider: @unchecked Sendable {
                           subtitle: running != nil ? "Running" : "",
                           icon: .file(app.path), kind: .app, keywords: app.extraKeywords,
                           actions: actions, appPath: app.path)
+    }
+}
+
+
+/// Finder's Get Info window, through the Services menu entry Finder provides
+/// (works in the sandbox, unlike scripting Finder).
+enum FinderInfo {
+    static func show(_ url: URL) {
+        let board = NSPasteboard(name: NSPasteboard.Name("toolbelt.showinfo"))
+        board.clearContents()
+        board.writeObjects([url as NSURL])
+        if !NSPerformService("Finder/Show Info", board) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        }
     }
 }

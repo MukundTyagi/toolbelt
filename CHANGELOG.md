@@ -6,6 +6,15 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
 
 ### Added
 
+- A rebuilt Settings window: a sidebar with search, plus General, Shortcuts, Features, a page per module, Permissions and About.
+- Shortcuts: every global shortcut in one list, each recordable, removable and restorable, with a warning when another app holds it. New optional shortcuts for Clipboard History, Search Files, Snippets, Emoji, AI Chat, Dictation, the File Wheel on the Finder selection, Undo, the Finder Tools actions and Settings. The menu bar's ⌥⌘B and the File Wheel's ⌃⌥W can now be changed. Launcher item hotkeys are listed there too.
+- Features: switches for each module and for parts of them, such as AI, window management, calculator, notes, focus, translator, emoji, screenshot search, system commands, quicklinks, scripts and dictation. Turned-off features leave search and keep their data.
+- Export, import and reset of all settings (Settings → General).
+- Keep Awake, a new module in the style of Amphetamine:
+  - sessions that last indefinitely, for a while, until a time, while an app runs, or while a file downloads, with or without display sleep;
+  - triggers made of conditions: an app, power, battery level, an external display, Wi-Fi, a drive, a schedule, CPU load;
+  - a low-battery cutoff, Drive Alive, Keep Me Active, a menu bar icon with an optional countdown, a shortcut, launcher commands and `toolbelt://awake` URLs.
+- Right-clicking a launcher result opens its actions, like ⌘K. Apps gain Show Info in Finder (⌘I) and Show Package Contents (⌥⌘I).
 - A sandboxed Mac App Store build (scheme `Toolbelt App Store`, configurations `AppStoreDebug` and `AppStore`), with `Scripts/appstore.sh` to archive and upload it. See [docs/app-store.md](docs/app-store.md).
 - In that build: folder access you grant once (Settings → Permissions → Files), scripts run from Toolbelt's Application Scripts folder, and sync through Toolbelt's own iCloud container.
 - PRIVACY.md.
@@ -17,6 +26,11 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
 ### Changed
 
 - Home-folder paths now use the real home folder everywhere, so they stay right inside the sandbox.
+
+### Changed
+
+- The launcher's settings are split into tabs: General, Clipboard, Snippets, Widgets, AI & Voice, Windows, Scripts, Sync & Data.
+- The File Wheel's "Shortcut ⌃⌥W" trigger is now "Keyboard shortcut only"; its shortcut works with every trigger.
 
 ### Fixed
 

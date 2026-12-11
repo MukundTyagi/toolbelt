@@ -26,9 +26,36 @@ final class FinderToolsModule: ToolModule {
         queue.onFinish = { job in FinderToolsModule.announce(job) }
     }
 
-    func start() { isRunning = true }
+    func start() {
+        isRunning = true
+        let s = Shortcuts.shared
+        s.bind("findertools.transfers") { TransfersWindow.shared.show(activate: true) }
+        s.bind("findertools.copy-to") { Self.withFinderSelection { Self.copyOrMove($0, kind: .copy) } }
+        s.bind("findertools.move-to") { Self.withFinderSelection { Self.copyOrMove($0, kind: .move) } }
+        s.bind("findertools.copy-path") { Self.withFinderSelection { Self.copyPaths($0) } }
+        s.bind("findertools.compress") { Self.withFinderSelection { Self.compress($0) } }
+    }
+
     // Transfers already under way keep going; only new requests are refused.
-    func stop() { isRunning = false }
+    func stop() {
+        isRunning = false
+        for id in Self.shortcutIDs { Shortcuts.shared.unbind(id) }
+    }
+
+    static let shortcutIDs = ["findertools.transfers", "findertools.copy-to", "findertools.move-to",
+                              "findertools.copy-path", "findertools.compress"]
+
+    /// Reads Finder's selection off the main thread, then acts on it.
+    private static func withFinderSelection(_ body: @escaping @MainActor ([URL]) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let urls = FinderHitTester.finderSelection()
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    if urls.isEmpty { HUD.shared.failure("Nothing selected in Finder") } else { body(urls) }
+                }
+            }
+        }
+    }
 
     static let accessReason = "Finder Tools copies, moves and creates files where you ask, so Toolbelt needs access to that folder. Choose your home folder to use them anywhere inside it."
 

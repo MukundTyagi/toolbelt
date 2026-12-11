@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Combine
+import Carbon.HIToolbox
 
 @main
 struct ToolbeltApp: App {
@@ -20,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var fileWheel: FileWheelModule!
     private var launcher: LauncherModule!
     private var finderTools: FinderToolsModule!
+    private var keepAwake: KeepAwakeModule!
     private var settings: SettingsWindowController!
     /// Shown only when the menu bar module is off, so Toolbelt is still reachable.
     private var fallbackItem: NSStatusItem?
@@ -64,12 +66,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             undoLastFileChange: { ActionRunner.undoLast() }
         ))
         finderTools = FinderToolsModule(openSettings: { [weak self] in self?.settings.show(pane: .findertools) })
-        host = ModuleHost(modules: [menuBar, fileWheel, launcher, finderTools])
+        keepAwake = KeepAwakeModule(openSettings: { [weak self] in self?.settings.show(pane: .awake) })
+        host = ModuleHost(modules: [menuBar, fileWheel, launcher, finderTools, keepAwake])
         settings = SettingsWindowController(host: host, onShow: { [weak self] in
             self?.menuBar.revealAllForArranging()
         })
 
         host.startEnabled()
+        Shortcuts.shared.bind("general.settings") { [weak self] in self?.settings.show() }
+        // Key names follow the keyboard layout; re-register when it changes.
+        DistributedNotificationCenter.default().addObserver(forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String),
+                                                            object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { Shortcuts.shared.reregisterAll() }
+        }
         updateFallbackItem()
         host.$revision.sink { [weak self] _ in
             DispatchQueue.main.async { self?.updateFallbackItem() }
@@ -105,6 +114,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case "finder":
                 // toolbelt://finder?action=copy-to&path=…&dir=… — sent by the Finder extension.
                 finderTools?.handle(url)
+            case "awake":
+                // toolbelt://awake (default session), ?for=2h, ?for=until%206pm, ?end, ?toggle, ?status=/path.json
+                let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+                let engine = AwakeEngine.shared
+                guard engine.isRunning else { HUD.shared.failure("Keep Awake is off", detail: "Turn it on in Toolbelt Settings."); break }
+                if items.contains(where: { $0.name == "menu" }) { keepAwake?.showMenuAtPointer() }
+                else if items.contains(where: { $0.name == "end" }) { engine.endByUser() }
+                else if items.contains(where: { $0.name == "toggle" }) { engine.toggle() }
+                else if let text = items.first(where: { $0.name == "for" })?.value {
+                    if let kind = AwakeParser.parse(text) { engine.start(kind) } else { HUD.shared.failure("Couldn't read “\(text)”") }
+                } else if !items.contains(where: { $0.name == "status" || $0.name == "menu" }) {
+                    engine.start(engine.settings.defaultKind)
+                }
+                if let out = items.first(where: { $0.name == "status" })?.value {
+                    let info: [String: Any] = ["active": engine.isActive, "summary": engine.session?.summary() ?? "",
+                                               "assertions": engine.assertionCount,
+                                               "triggers": engine.settings.triggers.map(\.name),
+                                               "batteryBlock": engine.batteryBlock() ?? "",
+                                               "remaining": engine.session?.remaining() ?? -1]
+                    if let data = try? JSONSerialization.data(withJSONObject: info) { try? data.write(to: URL(fileURLWithPath: out)) }
+                }
             case "settings":
                 let pane = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "pane" }?.value
                 settings?.show(pane: pane.flatMap(SettingsPane.init(rawValue:)))

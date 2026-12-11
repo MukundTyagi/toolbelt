@@ -19,6 +19,9 @@ final class Permissions: ObservableObject {
     @Published private(set) var calendar = false
     @Published private(set) var location = false
 
+    /// Required permissions (Accessibility, Input Monitoring) not yet granted.
+    var missingRequired: Int { (accessibility ? 0 : 1) + (inputMonitoring ? 0 : 1) }
+
     private var timer: Timer?
 
     private init() {

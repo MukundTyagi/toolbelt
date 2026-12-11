@@ -168,8 +168,8 @@ final class LauncherSettings: ObservableObject {
         }
     }
 
-    /// Is Spotlight's own "Show Spotlight search" shortcut on and set to ⌘Space?
-    static var defaultHotkeyModifiers: NSEvent.ModifierFlags {
+    /// ⌘Space normally; the store build can't check Spotlight's shortcut, so it starts on ⌥Space.
+    nonisolated static var defaultHotkeyModifiers: NSEvent.ModifierFlags {
         #if APP_STORE
         .option
         #else
@@ -177,6 +177,7 @@ final class LauncherSettings: ObservableObject {
         #endif
     }
 
+    /// Is Spotlight's own "Show Spotlight search" shortcut on and set to ⌘Space?
     static var spotlightOwnsCommandSpace: Bool {
         // Spotlight's settings live outside the sandbox: assume the user turned it off.
         if Sandbox.isActive { return false }
