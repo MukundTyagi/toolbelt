@@ -34,13 +34,13 @@ Toolbelt needs Accessibility and Input Monitoring, and macOS ties those grants t
 Scripts/release.sh
 ```
 
-The script builds a universal Release copy, signs it ad-hoc, and packs it into `dist/Toolbelt-<version>.dmg` with a shortcut to Applications. It prints the SHA-256 for the release notes.
+The script archives a universal Release copy, signs it with the team's Developer ID Application certificate, has Apple notarize it, staples the ticket and packs it into `dist/Toolbelt-<version>.dmg` with a shortcut to Applications. It prints the SHA-256 for the release notes. It needs `DEVELOPMENT_TEAM` in `Config/Local.xcconfig` and Xcode signed in to that team (paid Apple Developer Program, Account Holder or Admin); Xcode creates the certificate and talks to the notary service with that account, so no password or API key goes in the script. Notarizing usually takes a few minutes.
+
+Without a paid account, `Scripts/release.sh --adhoc` makes an ad-hoc signed disk image instead. People then have to approve it once in System Settings → Privacy & Security → Open Anyway.
 
 1. Set `MARKETING_VERSION` (and raise `CURRENT_PROJECT_VERSION`) in `project.yml`, and move the Unreleased notes in `CHANGELOG.md` under the new version.
 2. Commit, then run the script from a clean checkout of that commit.
 3. Tag the commit `v<version>`, push the tag, and attach the disk image to a GitHub release.
-
-The download is not notarized, so people have to approve it once in System Settings → Privacy & Security. Notarizing needs a Developer ID certificate from the paid Apple Developer Program.
 
 ## Adding a module
 

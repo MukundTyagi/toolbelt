@@ -162,7 +162,7 @@ One window for everything: a searchable sidebar with **General** (login item, mo
 
 1. Download the `.dmg` file from the [latest release](https://github.com/MukundTyagi/toolbelt/releases/latest). It runs on Apple silicon and Intel Macs with macOS 14 or later.
 2. Open it and drag **Toolbelt** into **Applications**.
-3. Open Toolbelt. macOS will say it could not verify the app, because the download is not notarized by Apple (that needs a paid developer account). Click **Done**, then go to **System Settings → Privacy & Security**, scroll down to the message about Toolbelt, and click **Open Anyway**. You only do this once per version.
+3. Open Toolbelt. The download is signed with a Developer ID and notarized by Apple, so it opens like any other app.
 
 Toolbelt has no Dock icon; look for it in the menu bar, where its menu has Settings.
 
@@ -200,7 +200,7 @@ The script builds a Release copy, puts it in `~/Applications/Toolbelt.app` and o
 
 2. **⌘Space.** macOS gives ⌘Space to Spotlight. Turn that off in System Settings → Keyboard → Keyboard Shortcuts → Spotlight, or pick another shortcut in Settings → Shortcuts.
 
-3. **Updating.** macOS ties permissions to an app's signature, and the download is ad-hoc signed, so macOS asks for them again after each update. If you build from source, [use your own certificate](docs/development.md#code-signing-and-permissions) to make them stick.
+3. **Updating.** macOS ties permissions to an app's signature. The download keeps the same Developer ID signature from one version to the next, so the grants stay. If you build from source, [use your own certificate](docs/development.md#code-signing-and-permissions) to make them stick.
 
 ## Privacy
 

@@ -28,10 +28,8 @@ Notable changes to Toolbelt. The format follows [Keep a Changelog](https://keepa
 
 ### Changed
 
+- The download is signed with a Developer ID and notarized by Apple, so it opens without the "could not verify" warning and keeps its permissions across updates. `Scripts/release.sh --adhoc` still makes an ad-hoc build without a paid account.
 - Home-folder paths now use the real home folder everywhere, so they stay right inside the sandbox.
-
-### Changed
-
 - The launcher's settings are split into tabs: General, Clipboard, Snippets, Widgets, AI & Voice, Windows, Scripts, Sync & Data.
 - The File Wheel's "Shortcut ⌃⌥W" trigger is now "Keyboard shortcut only"; its shortcut works with every trigger.
 
